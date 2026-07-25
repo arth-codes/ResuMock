@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Setup | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen text-sm">
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar Nav -->
+    <aside class="hidden md:flex flex-col w-16 lg:w-56 bg-[#0c0f06] border-r border-[#434935]/40 py-5 px-3 justify-between fixed top-0 bottom-0 left-0 z-40">
+      <div class="space-y-6">
+        <!-- Logo -->
+        <a href="dashboard.html" class="flex items-center gap-2.5 px-2">
+          <div class="w-8 h-8 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-lg shrink-0">R</div>
+          <span class="hidden lg:inline text-lg font-black tracking-tight text-[#e1e4d2]">ResuMock</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span class="hidden lg:inline">Dashboard</span>
+          </a>
+
+          <a href="resume-library.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">description</span>
+            <span class="hidden lg:inline">Resume Library</span>
+          </a>
+
+          <a href="history.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">history</span>
+            <span class="hidden lg:inline">Interview History</span>
+          </a>
+
+          <a href="settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">settings</span>
+            <span class="hidden lg:inline">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Active Setup Status -->
+      <div class="hidden lg:block p-3.5 rounded-2xl bg-[#1d2115] border border-[#434935]/50 text-xs space-y-2">
+        <div class="flex items-center gap-1.5 text-[#bef443] font-bold uppercase tracking-wider text-[10px]">
+          <span class="material-symbols-outlined text-sm">tune</span>
+          <span>Configuration</span>
+        </div>
+        <p class="text-[#c3c9af] text-[11px]">Setup steps: 3 of 3 ready</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-[#11150a]/90 backdrop-blur-md border-b border-[#434935]/40 px-5 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#bef443] uppercase tracking-wider">Interview Preparation</span>
+          <h1 class="text-lg md:text-xl font-bold text-[#e1e4d2] tracking-tight">Configure Interview Session</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="dashboard.html" class="px-3 py-1.5 bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] border border-[#434935] text-xs font-bold rounded-full transition-all">
+            Cancel
+          </a>
+        </div>
+      </header>
+
+      <!-- Setup Wizard Container -->
+      <div class="p-5 lg:p-6 max-w-3xl mx-auto w-full space-y-6">
+        <!-- Introduction Header -->
+        <div class="space-y-1">
+          <h2 class="text-2xl font-bold text-[#e1e4d2]">Customize your practice test.</h2>
+          <p class="text-xs text-[#c3c9af]">
+            Select your resume and job role so our multi-agent AI can generate relevant DSA, System Design, and Cultural fit questions.
+          </p>
+        </div>
+
+        <!-- Step 1: Resume Selection -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-[#bef443] text-[#141f00] flex items-center justify-center font-bold text-xs">1</div>
+            <h3 class="text-sm font-bold text-[#e1e4d2]">Select Active Resume</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="resume-options-container">
+            <!-- Selected Resume Option 1 -->
+            <div onclick="selectResumeCard(this)" class="resume-card-opt p-3.5 rounded-xl border-2 border-[#bef443] bg-[#282b1f] flex items-center justify-between cursor-pointer transition-all">
+              <div class="flex items-center gap-3 truncate">
+                <span class="material-symbols-outlined text-[#bef443]">description</span>
+                <div class="truncate">
+                  <p class="text-xs font-bold text-[#e1e4d2] truncate">Alex_Chen_FullStack_2026.pdf</p>
+                  <p class="text-[10px] text-[#c3c9af]">Default • Parsed 88%</p>
+                </div>
+              </div>
+              <input type="radio" name="resume-select" checked class="text-[#bef443] focus:ring-0">
+            </div>
+
+            <!-- Resume Option 2 -->
+            <div onclick="selectResumeCard(this)" class="resume-card-opt p-3.5 rounded-xl border border-[#434935] bg-[#11150a] hover:border-[#bef443]/40 flex items-center justify-between cursor-pointer transition-all">
+              <div class="flex items-center gap-3 truncate">
+                <span class="material-symbols-outlined text-[#7C5CFA]">description</span>
+                <div class="truncate">
+                  <p class="text-xs font-bold text-[#e1e4d2] truncate">Senior_Backend_Architect_v2.pdf</p>
+                  <p class="text-[10px] text-[#c3c9af]">Uploaded Oct 15</p>
+                </div>
+              </div>
+              <input type="radio" name="resume-select" class="text-[#bef443] focus:ring-0">
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <a href="resume-library.html" class="text-[11px] font-bold text-[#bef443] hover:underline flex items-center gap-1">
+              Upload or manage resumes →
+            </a>
+          </div>
+        </section>
+
+        <!-- Step 2: Role Selection (11 Fixed Options) -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-7 h-7 rounded-full bg-[#bef443] text-[#141f00] flex items-center justify-center font-bold text-xs">2</div>
+              <h3 class="text-sm font-bold text-[#e1e4d2]">Select Target Role</h3>
+            </div>
+            <span class="text-[11px] text-[#c3c9af]">Select one</span>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="role-pill-container">
+            <button type="button" class="role-pill active px-3.5 py-2 rounded-full border border-[#bef443] bg-[#bef443] text-[#141f00] font-bold text-xs transition-all" onclick="selectRole(this)">
+              Frontend Developer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Backend Developer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Full-Stack Developer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Software Engineer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Data Analyst
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Data Scientist
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              ML/AI Engineer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              DevOps Engineer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Mobile Developer
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              QA/SDET
+            </button>
+            <button type="button" class="role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all" onclick="selectRole(this)">
+              Cybersecurity
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 3: Target Company & Difficulty Tier -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-[#bef443] text-[#141f00] flex items-center justify-center font-bold text-xs">3</div>
+            <h3 class="text-sm font-bold text-[#e1e4d2]">Target Company & Difficulty Tier</h3>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-[#c3c9af] mb-1.5">Target Company (Optional)</label>
+              <input type="text" placeholder="e.g. Stripe, Linear, Google, or Vercel..." class="w-full px-4 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] focus:border-[#bef443] outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#c3c9af] mb-1.5">Difficulty Tier</label>
+              <div class="grid grid-cols-3 gap-3" id="diff-cards-container">
+                <div onclick="selectDifficulty(this)" class="diff-card p-3 rounded-xl border border-[#434935] bg-[#282b1f] text-center cursor-pointer hover:border-[#bef443]/40 transition-all">
+                  <input type="radio" name="difficulty" class="hidden">
+                  <span class="block text-xs font-bold text-[#34d399]">Standard</span>
+                  <span class="text-[10px] text-[#c3c9af]">Mid-level bar</span>
+                </div>
+
+                <div onclick="selectDifficulty(this)" class="diff-card active p-3 rounded-xl border-2 border-[#bef443] bg-[#282b1f] text-center cursor-pointer shadow-md shadow-[#bef443]/5 transition-all">
+                  <input type="radio" name="difficulty" checked class="hidden">
+                  <span class="block text-xs font-bold text-[#bef443]">Tier 1 Tech</span>
+                  <span class="text-[10px] text-[#c3c9af]">Stripe / Linear bar</span>
+                </div>
+
+                <div onclick="selectDifficulty(this)" class="diff-card p-3 rounded-xl border border-[#434935] bg-[#282b1f] text-center cursor-pointer hover:border-[#bef443]/40 transition-all">
+                  <input type="radio" name="difficulty" class="hidden">
+                  <span class="block text-xs font-bold text-[#f472b6]">FAANG Hard</span>
+                  <span class="text-[10px] text-[#c3c9af]">Senior / Staff bar</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CTA Action Section -->
+        <div class="pt-4 text-center space-y-3">
+          <a href="test-screen.html" class="w-full sm:w-2/3 btn btn-primary py-3.5 text-sm font-bold inline-flex items-center justify-center gap-2 shadow-xl">
+            Start Mock Interview Now
+            <span class="material-symbols-outlined text-base">arrow_forward</span>
+          </a>
+          <p class="text-[11px] text-[#c3c9af]">
+            Session length: ~45 mins • 10 Questions across DSA, System Architecture & Behavioral
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-auto border-t border-[#434935]/40 bg-[#0c0f06] px-5 py-4 text-xs text-[#c3c9af]">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <div>© 2026 ResuMock. AI Interview Practice Platform.</div>
+          <div class="flex gap-5">
+            <a href="#" class="hover:text-[#bef443]">Privacy</a>
+            <a href="#" class="hover:text-[#bef443]">Terms</a>
+            <a href="settings.html" class="hover:text-[#bef443]">Settings</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    function selectResumeCard(card) {
+      document.querySelectorAll('.resume-card-opt').forEach(c => {
+        c.className = "resume-card-opt p-3.5 rounded-xl border border-[#434935] bg-[#11150a] hover:border-[#bef443]/40 flex items-center justify-between cursor-pointer transition-all";
+        const radio = c.querySelector('input[type="radio"]');
+        if (radio) radio.checked = false;
+      });
+      card.className = "resume-card-opt p-3.5 rounded-xl border-2 border-[#bef443] bg-[#282b1f] flex items-center justify-between cursor-pointer transition-all";
+      const currentRadio = card.querySelector('input[type="radio"]');
+      if (currentRadio) currentRadio.checked = true;
+    }
+
+    function selectRole(pill) {
+      document.querySelectorAll('.role-pill').forEach(p => {
+        p.className = "role-pill px-3.5 py-2 rounded-full border border-[#434935] bg-[#282b1f] text-[#c3c9af] hover:text-[#e1e4d2] font-semibold text-xs transition-all";
+      });
+      pill.className = "role-pill active px-3.5 py-2 rounded-full border border-[#bef443] bg-[#bef443] text-[#141f00] font-bold text-xs transition-all";
+    }
+
+    function selectDifficulty(card) {
+      document.querySelectorAll('.diff-card').forEach(c => {
+        c.className = "diff-card p-3 rounded-xl border border-[#434935] bg-[#282b1f] text-center cursor-pointer hover:border-[#bef443]/40 transition-all";
+        const radio = c.querySelector('input[type="radio"]');
+        if (radio) radio.checked = false;
+      });
+      card.className = "diff-card active p-3 rounded-xl border-2 border-[#bef443] bg-[#282b1f] text-center cursor-pointer shadow-md shadow-[#bef443]/5 transition-all";
+      const currentRadio = card.querySelector('input[type="radio"]');
+      if (currentRadio) currentRadio.checked = true;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Processing Results | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Automatic Redirect to Report Screen after 18 seconds — long enough to read each phase -->
+  <style>
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 0.2; }
+      100% { transform: scale(0.85); opacity: 0.6; }
+    }
+    .pulse-ring-anim {
+      animation: pulse-ring 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen flex flex-col justify-between text-sm overflow-hidden">
+  <!-- Minimal Top Header -->
+  <header class="bg-[#0c0f06] border-b border-[#434935]/40 py-3.5 px-6 flex items-center justify-between">
+    <a href="dashboard.html" class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-lg">R</div>
+      <span class="font-extrabold text-base text-[#e1e4d2]">ResuMock AI Evaluator</span>
+    </a>
+
+    <div class="flex items-center gap-2 text-xs text-[#c3c9af]">
+      <span class="w-2 h-2 rounded-full bg-[#bef443] animate-ping inline-block"></span>
+      <span>Session #4421 Processing</span>
+    </div>
+  </header>
+
+  <!-- Central Processing Workspace -->
+  <main class="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-2xl mx-auto w-full space-y-8">
+    <!-- Pulse Ring Center Graphic -->
+    <div class="relative w-48 h-48 flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-2 border-[#bef443]/30 pulse-ring-anim"></div>
+      <div class="absolute inset-4 rounded-full border border-[#7C5CFA]/40 pulse-ring-anim" style="animation-delay: 1s;"></div>
+
+      <div class="relative w-28 h-28 rounded-full bg-[#1d2115] border border-[#434935] flex items-center justify-center shadow-2xl shadow-[#bef443]/10">
+        <span class="material-symbols-outlined text-4xl text-[#bef443] animate-spin" style="animation-duration: 6s;">
+          psychology
+        </span>
+      </div>
+    </div>
+
+    <!-- Processing Headline & Dynamic Subtext -->
+    <div class="space-y-2">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-[#e1e4d2]">
+        Grading your interview answers<span class="text-[#bef443]">...</span>
+      </h1>
+      <p id="processing-subtext" class="text-xs text-[#c3c9af] h-5 transition-all">
+        Reviewing your DSA answers with Judge0 execution engine...
+      </p>
+    </div>
+
+    <!-- Parallel AI Streams Cards -->
+    <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+      <!-- Stream 1: DSA -->
+      <div class="p-3 bg-[#1d2115] border border-[#434935] rounded-xl space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-[#60a5fa] uppercase">DSA Stream</span>
+          <span id="stream-1-status" class="material-symbols-outlined text-sm text-[#bef443] animate-spin">sync</span>
+        </div>
+        <p class="text-xs font-bold text-[#e1e4d2]">Code Logic & Complexity</p>
+      </div>
+
+      <!-- Stream 2: System Architecture -->
+      <div class="p-3 bg-[#1d2115] border border-[#434935] rounded-xl space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-[#f472b6] uppercase">System Design</span>
+          <span id="stream-2-status" class="material-symbols-outlined text-sm text-[#bef443] animate-spin">sync</span>
+        </div>
+        <p class="text-xs font-bold text-[#e1e4d2]">Architecture & Tradeoffs</p>
+      </div>
+
+      <!-- Stream 3: Behavioral -->
+      <div class="p-3 bg-[#1d2115] border border-[#434935] rounded-xl space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold text-[#34d399] uppercase">Behavioral</span>
+          <span id="stream-3-status" class="material-symbols-outlined text-sm text-[#bef443] animate-spin">sync</span>
+        </div>
+        <p class="text-xs font-bold text-[#e1e4d2]">Soft Skills & STAR</p>
+      </div>
+    </div>
+
+    <!-- Progress Meter -->
+    <div class="w-full space-y-2">
+      <div class="w-full bg-[#282b1f] h-2 rounded-full overflow-hidden border border-[#434935]">
+        <div id="progress-fill" class="bg-gradient-to-r from-[#7C5CFA] to-[#bef443] h-full w-0 transition-all duration-300"></div>
+      </div>
+      <div class="flex justify-between text-[11px] font-mono-code text-[#c3c9af]">
+        <span>Aggregating SWOT Report</span>
+        <span id="progress-percentage">0%</span>
+      </div>
+    </div>
+
+    <!-- Direct Fallback Link -->
+    <div class="pt-2">
+      <a href="report.html" class="text-xs text-[#bef443] hover:underline font-semibold flex items-center gap-1">
+        Skip animation & view report directly →
+      </a>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#0c0f06] border-t border-[#434935]/40 py-3.5 px-6 text-center text-xs text-[#c3c9af]">
+    <span>Please do not close this browser window while AI models generate your feedback.</span>
+  </footer>
+
+  <script>
+    const subtexts = [
+      "Reviewing your DSA answers with Judge0 execution engine...",
+      "Analyzing system architecture & API design tradeoffs...",
+      "Evaluating behavioral responses against STAR methodology...",
+      "Calculating SWOT metrics and finalizing your score report..."
+    ];
+
+    let subtextIndex = 0;
+    let progress = 0;
+
+    const subtextEl = document.getElementById('processing-subtext');
+    const fillEl = document.getElementById('progress-fill');
+    const percentEl = document.getElementById('progress-percentage');
+
+    const interval = setInterval(() => {
+      progress += 1;
+      if (progress > 100) progress = 100;
+      fillEl.style.width = progress + '%';
+      percentEl.innerText = progress + '%';
+
+      // Phase 1 complete: DSA grading done at 30%
+      if (progress >= 30 && subtextIndex === 0) {
+        subtextIndex = 1;
+        subtextEl.innerText = subtexts[1];
+        const s1 = document.getElementById('stream-1-status');
+        s1.className = "material-symbols-outlined text-sm text-[#bef443]";
+        s1.innerText = "check_circle";
+      }
+
+      // Phase 2 complete: System Design grading done at 65%
+      if (progress >= 65 && subtextIndex === 1) {
+        subtextIndex = 2;
+        subtextEl.innerText = subtexts[2];
+        const s2 = document.getElementById('stream-2-status');
+        s2.className = "material-symbols-outlined text-sm text-[#bef443]";
+        s2.innerText = "check_circle";
+      }
+
+      // Phase 3 complete: Behavioral grading done at 90%
+      if (progress >= 90 && subtextIndex === 2) {
+        subtextIndex = 3;
+        subtextEl.innerText = subtexts[3];
+        const s3 = document.getElementById('stream-3-status');
+        s3.className = "material-symbols-outlined text-sm text-[#bef443]";
+        s3.innerText = "check_circle";
+      }
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        // Brief pause at 100% before redirect so user sees completion
+        setTimeout(() => { window.location.href = "report.html"; }, 800);
+      }
+    }, 175);
+  </script>
+</body>
+</html>

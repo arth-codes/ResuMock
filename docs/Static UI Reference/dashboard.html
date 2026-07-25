@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | ResuMock AI Practice</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Tooltip styles for GitHub-style activity grid */
+    .activity-square {
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .activity-square:hover {
+      transform: scale(1.3);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen text-sm">
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar Nav -->
+    <aside class="hidden md:flex flex-col w-16 lg:w-56 bg-[#0c0f06] border-r border-[#434935]/40 py-5 px-3 justify-between fixed top-0 bottom-0 left-0 z-40">
+      <div class="space-y-6">
+        <!-- Logo -->
+        <a href="dashboard.html" class="flex items-center gap-2.5 px-2">
+          <div class="w-8 h-8 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-lg shrink-0">R</div>
+          <span class="hidden lg:inline text-lg font-black tracking-tight text-[#e1e4d2]">ResuMock</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-[#bef443] text-[#141f00] font-bold text-xs transition-all shadow-sm shadow-[#bef443]/10">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span class="hidden lg:inline">Dashboard</span>
+          </a>
+
+          <a href="resume-library.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">description</span>
+            <span class="hidden lg:inline">Resume Library</span>
+          </a>
+
+          <a href="history.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">history</span>
+            <span class="hidden lg:inline">Interview History</span>
+          </a>
+
+          <a href="settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">settings</span>
+            <span class="hidden lg:inline">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- User Info Badge in Sidebar Base -->
+      <div class="hidden lg:block p-3 rounded-2xl bg-[#1d2115] border border-[#434935]/40 text-xs">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-[#7C5CFA] text-white flex items-center justify-center font-bold text-[11px]">AC</div>
+          <div class="truncate">
+            <p class="text-xs font-bold text-[#e1e4d2] truncate">Alex Chen</p>
+            <span class="text-[10px] text-[#bef443] font-semibold">Pro Plan</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-[#11150a]/90 backdrop-blur-md border-b border-[#434935]/40 px-5 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#bef443] uppercase tracking-wider">Candidate Portal</span>
+          <h1 class="text-lg md:text-xl font-bold text-[#e1e4d2] tracking-tight">Welcome back, Alex</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="settings.html" class="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[#434935] bg-[#1d2115] hover:border-[#bef443] transition-colors text-xs font-bold text-[#e1e4d2]">
+            <div class="w-7 h-7 rounded-full bg-[#7C5CFA] text-white flex items-center justify-center font-bold text-[11px]">AC</div>
+            <span class="hidden md:inline">Alex Chen</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Workspace -->
+      <div class="p-5 lg:p-6 max-w-6xl mx-auto w-full space-y-5">
+        <!-- Hero Action Banner -->
+        <div class="relative overflow-hidden rounded-2xl bg-[#282b1f] border border-[#434935] p-6 lg:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl">
+          <div class="space-y-2.5 max-w-xl">
+            <span class="inline-flex px-2.5 py-0.5 bg-[#bef443]/15 text-[#bef443] rounded-full text-[10px] font-bold uppercase tracking-wider border border-[#bef443]/30">
+              System Ready • AI Model Active
+            </span>
+            <h2 class="text-2xl md:text-3xl font-bold text-[#e1e4d2] leading-tight">
+              Master your next tech interview.
+            </h2>
+            <p class="text-xs text-[#c3c9af] leading-relaxed">
+              Multi-agent AI evaluates your resume, generates targeted DSA & System Design questions, and grades solutions with real-time test cases.
+            </p>
+          </div>
+
+          <div class="shrink-0 w-full lg:w-auto">
+            <a href="test-setup.html" class="btn btn-primary px-6 py-3 text-xs font-bold flex items-center justify-center gap-2 shadow-lg">
+              Start new interview
+              <span class="material-symbols-outlined text-base">bolt</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Active Resume Card -->
+          <div class="bg-[#1d2115] border border-[#434935] rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-[#bef443]/40 transition-all">
+            <div class="flex items-center justify-between">
+              <div class="w-8 h-8 rounded-lg bg-[#7C5CFA]/20 text-[#B49CFF] flex items-center justify-center">
+                <span class="material-symbols-outlined text-lg">description</span>
+              </div>
+              <a href="resume-library.html" class="text-[11px] font-bold text-[#bef443] hover:underline">Manage</a>
+            </div>
+            <div>
+              <span class="text-[10px] font-semibold text-[#c3c9af] uppercase tracking-wider">Active Resume</span>
+              <p class="text-sm font-bold text-[#e1e4d2] truncate">Alex_Chen_FullStack_2026.pdf</p>
+              <div class="mt-2 w-full bg-[#33362a] h-1.5 rounded-full overflow-hidden">
+                <div class="bg-[#bef443] h-full w-[88%]"></div>
+              </div>
+              <p class="text-[11px] text-[#c3c9af] mt-1.5">Parsed 88% skills match rating</p>
+            </div>
+          </div>
+
+          <!-- Streak Card -->
+          <div class="bg-gradient-to-br from-[#7C5CFA] to-[#4b1ec9] rounded-2xl p-4 text-white flex flex-col justify-between space-y-3 shadow-md shadow-[#7C5CFA]/20">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider opacity-90">Practice Streak</span>
+              <span class="material-symbols-outlined text-yellow-300 text-lg">local_fire_department</span>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="streak-days-count" class="text-3xl font-extrabold">12</span>
+                <span class="text-xs font-semibold opacity-90">Days Active Streak</span>
+              </div>
+              <p class="text-[11px] opacity-80 mt-1">Updates automatically after each session!</p>
+            </div>
+          </div>
+
+          <!-- Average Score Card -->
+          <div class="bg-[#1d2115] border border-[#434935] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold text-[#c3c9af] uppercase tracking-wider">Average Score</span>
+              <span class="text-[10px] font-bold text-[#bef443] bg-[#bef443]/10 px-2 py-0.5 rounded-full">+14% ↑</span>
+            </div>
+            <div>
+              <span id="avg-score-display" class="text-2xl font-extrabold text-[#e1e4d2]">86/100</span>
+              <div class="h-10 w-full flex items-end gap-1.5 mt-2">
+                <div class="bg-[#bef443]/30 w-full h-[45%] rounded-t hover:bg-[#bef443] transition-colors" title="Session 1: 65%"></div>
+                <div class="bg-[#bef443]/40 w-full h-[60%] rounded-t hover:bg-[#bef443] transition-colors" title="Session 2: 72%"></div>
+                <div class="bg-[#bef443]/50 w-full h-[75%] rounded-t hover:bg-[#bef443] transition-colors" title="Session 3: 80%"></div>
+                <div class="bg-[#bef443]/70 w-full h-[85%] rounded-t hover:bg-[#bef443] transition-colors" title="Session 4: 88%"></div>
+                <div class="bg-[#bef443] w-full h-[92%] rounded-t" title="Session 5: 92%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub-Style Practice Activity Contribution Heatmap -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[#39d353] text-base">calendar_month</span>
+              <h2 class="text-xs font-bold text-[#e1e4d2] uppercase tracking-wider">Practice Activity Heatmap</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="heatmap-total-label" class="text-[11px] text-[#c3c9af]">Loading...</span>
+              <!-- Year Selector Buttons -->
+              <div class="flex items-center gap-1" id="year-selector-buttons">
+                <button onclick="renderHeatmap(2024)" id="year-btn-2024" class="year-btn px-2.5 py-0.5 text-[11px] font-bold rounded-full border border-[#434935] text-[#c3c9af] hover:border-[#39d353] hover:text-[#39d353] transition-all">2024</button>
+                <button onclick="renderHeatmap(2025)" id="year-btn-2025" class="year-btn px-2.5 py-0.5 text-[11px] font-bold rounded-full border border-[#434935] text-[#c3c9af] hover:border-[#39d353] hover:text-[#39d353] transition-all">2025</button>
+                <button onclick="renderHeatmap(2026)" id="year-btn-2026" class="year-btn px-2.5 py-0.5 text-[11px] font-bold rounded-full border-2 border-[#39d353] text-[#39d353] transition-all">2026</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month Headers -->
+          <div id="heatmap-month-labels" class="flex justify-between text-[10px] font-semibold text-[#c3c9af] px-1 overflow-x-auto min-w-[680px]">
+            <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+            <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+          </div>
+
+          <!-- Heatmap Matrix Grid -->
+          <div class="overflow-x-auto pb-1">
+            <div id="full-year-heatmap" class="inline-grid grid-rows-7 grid-flow-col gap-1 min-w-[680px]">
+              <!-- Populated via script -->
+            </div>
+          </div>
+
+          <!-- Heatmap Legend -->
+          <div class="flex items-center justify-between text-[10px] text-[#c3c9af] pt-2 border-t border-[#434935]/40">
+            <span>Hover over any square to inspect date and session count. Green = active practice day.</span>
+            <div class="flex items-center gap-1.5">
+              <span>Less</span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#161b22] border border-[#434935]/40" title="No activity"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#0e4429]" title="Low activity"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#006d32]" title="Medium activity"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#26a641]" title="High activity"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-[#39d353]" title="Max activity"></span>
+              <span>More</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Gemini AI Recommendations & Flagged Questions -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Dynamic Gemini AI Recommendation Card -->
+          <div class="lg:col-span-2 bg-[#282b1f] border border-[#434935] rounded-2xl p-5 flex flex-col justify-between space-y-3 relative overflow-hidden">
+            <!-- Gemini AI Indicator Ribbon -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-[#bef443]/10 text-[#bef443] flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-lg">auto_awesome</span>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold text-[#bef443] uppercase tracking-wider">Dynamic Gemini AI Recommendation</span>
+                  <h3 id="ai-rec-title" class="text-sm font-bold text-[#e1e4d2]">Focus on Distributed Systems & Edge Cases</h3>
+                </div>
+              </div>
+              <span class="text-[9px] px-2 py-0.5 bg-[#7C5CFA]/20 text-[#B49CFF] rounded-full border border-[#7C5CFA]/30 font-semibold">Updated After Every Test</span>
+            </div>
+
+            <!-- Dynamic Body Content (Updated after tests by Gemini API) -->
+            <p id="ai-rec-body" class="text-xs text-[#c3c9af] leading-relaxed">
+              Based on your recent mock interviews for Full-Stack Developer roles, your system design scores dipped when discussing state persistence across edge nodes.
+            </p>
+
+            <div class="pt-2 flex items-center justify-between border-t border-[#434935]/40 text-xs">
+              <span class="text-[11px] text-[#c3c9af]">Est. prep duration: 20 mins</span>
+              <a href="test-setup.html" class="text-xs font-bold text-[#bef443] hover:underline flex items-center gap-1">
+                Start Targeted Practice
+                <span class="material-symbols-outlined text-xs">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Bookmarked / Flagged Questions Card -->
+          <div class="bg-[#1d2115] border border-[#434935] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[10px] font-semibold text-[#c3c9af] uppercase tracking-wider">Flagged Questions</h3>
+              <a href="history.html" class="text-[11px] font-bold text-[#bef443] hover:underline">View All</a>
+            </div>
+            <div class="space-y-2">
+              <a href="report.html" class="block p-2.5 rounded-xl bg-[#282b1f] border border-[#434935] hover:border-[#bef443]/40 transition-colors">
+                <span class="text-[10px] font-bold text-[#60a5fa] block">DSA • Medium</span>
+                <span class="text-xs text-[#e1e4d2] font-medium truncate block">LRU Cache Implementation</span>
+              </a>
+              <a href="report.html" class="block p-2.5 rounded-xl bg-[#282b1f] border border-[#434935] hover:border-[#bef443]/40 transition-colors">
+                <span class="text-[10px] font-bold text-[#f472b6] block">System Design</span>
+                <span class="text-xs text-[#e1e4d2] font-medium truncate block">Websocket scaling architecture</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-auto border-t border-[#434935]/40 bg-[#0c0f06] px-5 py-4 text-xs text-[#c3c9af]">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <div>© 2026 ResuMock. AI Interview Practice Platform.</div>
+          <div class="flex gap-5">
+            <a href="#" class="hover:text-[#bef443]">Privacy</a>
+            <a href="#" class="hover:text-[#bef443]">Terms</a>
+            <a href="settings.html" class="hover:text-[#bef443]">Settings</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Floating AI Assistant Chat Button -->
+  <a href="#ai-assistant" onclick="alert('AI Assistant ready for pre-test questions!')" class="fixed bottom-5 right-5 w-12 h-12 rounded-full bg-gradient-to-r from-[#7C5CFA] to-[#B49CFF] shadow-xl flex items-center justify-center text-white hover:scale-110 transition-transform active:scale-95 z-50 group" title="Ask AI Assistant">
+    <span class="material-symbols-outlined text-xl">bolt</span>
+  </a>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0c0f06]/95 backdrop-blur-lg border-t border-[#434935]/60 flex justify-around items-center px-4 z-40 text-xs">
+    <a href="dashboard.html" class="flex flex-col items-center text-[#bef443]">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-[10px] font-bold">Home</span>
+    </a>
+    <a href="resume-library.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">description</span>
+      <span class="text-[10px] font-bold">Resumes</span>
+    </a>
+    <a href="history.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">history</span>
+      <span class="text-[10px] font-bold">History</span>
+    </a>
+    <a href="settings.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">settings</span>
+      <span class="text-[10px] font-bold">Settings</span>
+    </a>
+  </nav>
+
+  <script>
+    // =========================================================
+    // Realtime Practice Activity Heatmap
+    // Activity data is stored in localStorage under key
+    // "resumock_activity" as a JSON object: { "YYYY-MM-DD": count }
+    // When Gemini API integration is complete, replace this
+    // localStorage read with a real backend fetch.
+    // =========================================================
+
+    let selectedYear = 2026;
+
+    // Seed demo data for prototype (simulates what real sessions would write)
+    // Only seeds if key doesn't exist yet (first visit)
+    (function seedDemoData() {
+      if (localStorage.getItem('resumock_activity')) return;
+      const activity = {};
+      // Simulate a realistic, sparse pattern for late 2025 and 2026
+      const demoDays = [
+        '2025-11-03', '2025-11-04', '2025-11-07', '2025-11-08', '2025-11-09',
+        '2025-11-14', '2025-11-21', '2025-11-22', '2025-11-25', '2025-11-28',
+        '2025-12-01', '2025-12-02', '2025-12-05', '2025-12-08', '2025-12-10',
+        '2025-12-13', '2025-12-15', '2025-12-18', '2025-12-20', '2025-12-22',
+        '2026-01-03', '2026-01-04', '2026-01-07', '2026-01-10', '2026-01-11',
+        '2026-01-15', '2026-01-18', '2026-01-19', '2026-01-22', '2026-01-25',
+        '2026-02-01', '2026-02-03', '2026-02-05', '2026-02-07', '2026-02-10',
+        '2026-02-14', '2026-02-16', '2026-02-19', '2026-02-22', '2026-02-24',
+        '2026-03-02', '2026-03-03', '2026-03-05', '2026-03-08', '2026-03-10',
+        '2026-03-14', '2026-03-16', '2026-03-18', '2026-03-21', '2026-03-23',
+        '2026-04-01', '2026-04-04', '2026-04-07', '2026-04-09', '2026-04-12',
+        '2026-04-15', '2026-04-17', '2026-04-20', '2026-04-22', '2026-04-25',
+        '2026-05-02', '2026-05-04', '2026-05-06', '2026-05-09', '2026-05-11',
+        '2026-05-14', '2026-05-16', '2026-05-18', '2026-05-21', '2026-05-25',
+        '2026-06-01', '2026-06-03', '2026-06-05', '2026-06-07', '2026-06-10',
+        '2026-07-01', '2026-07-03', '2026-07-07', '2026-07-08', '2026-07-09',
+        '2026-07-12', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17',
+        '2026-07-18', '2026-07-19', '2026-07-20', '2026-07-21', '2026-07-22',
+        '2026-07-23', '2026-07-24', '2026-07-25'
+      ];
+      const countMap = [1, 2, 3, 4, 5];
+      demoDays.forEach((day, i) => {
+        activity[day] = countMap[i % countMap.length];
+      });
+      localStorage.setItem('resumock_activity', JSON.stringify(activity));
+    })();
+
+    // Track today's visit automatically
+    (function recordTodayVisit() {
+      const today = new Date();
+      const key = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const activity = JSON.parse(localStorage.getItem('resumock_activity') || '{}');
+      activity[key] = (activity[key] || 0) + 1;
+      localStorage.setItem('resumock_activity', JSON.stringify(activity));
+    })();
+
+    function renderHeatmap(year) {
+      selectedYear = year;
+      const container = document.getElementById('full-year-heatmap');
+      const totalLabel = document.getElementById('heatmap-total-label');
+      if (!container) return;
+
+      // Update year selector button styles
+      document.querySelectorAll('.year-btn').forEach(btn => {
+        btn.className = 'year-btn px-2.5 py-0.5 text-[11px] font-bold rounded-full border border-[#434935] text-[#c3c9af] hover:border-[#39d353] hover:text-[#39d353] transition-all';
+      });
+      const activeBtn = document.getElementById(`year-btn-${year}`);
+      if (activeBtn) {
+        activeBtn.className = 'year-btn px-2.5 py-0.5 text-[11px] font-bold rounded-full border-2 border-[#39d353] text-[#39d353] transition-all';
+      }
+
+      const activity = JSON.parse(localStorage.getItem('resumock_activity') || '{}');
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+      const levels = [
+        'bg-[#161b22] border border-[#434935]/30',
+        'bg-[#0e4429]',
+        'bg-[#006d32]',
+        'bg-[#26a641]',
+        'bg-[#39d353]'
+      ];
+
+      const startDate = new Date(year, 0, 1);
+      const endDate = new Date(year, 11, 31);
+      let totalSessions = 0;
+      let html = '';
+
+      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+        const dateKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const isFuture = d > today;
+        const count = activity[dateKey] || 0;
+        const isToday = dateKey === todayKey;
+
+        totalSessions += count;
+
+        let levelIdx = 0;
+        if (!isFuture && count > 0) {
+          if (count >= 5) levelIdx = 4;
+          else if (count >= 4) levelIdx = 3;
+          else if (count >= 3) levelIdx = 2;
+          else if (count >= 2) levelIdx = 1;
+          else levelIdx = 1;
+        }
+
+        const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const tooltip = isFuture
+          ? `${dateStr}: Upcoming`
+          : count === 0
+            ? `${dateStr}: No practice`
+            : `${dateStr}: ${count} mock session${count > 1 ? 's' : ''} completed`;
+
+        const todayRing = isToday ? ' ring-1 ring-[#39d353] ring-offset-1 ring-offset-[#1d2115]' : '';
+        const futureOpacity = isFuture ? ' opacity-30' : '';
+
+        html += `<div class="w-2.5 h-2.5 rounded-[2px] ${levels[levelIdx]} activity-square cursor-default${todayRing}${futureOpacity}" title="${tooltip}"></div>`;
+      }
+
+      container.innerHTML = html;
+      totalLabel.innerText = `${totalSessions} practice session${totalSessions !== 1 ? 's' : ''} in ${year}`;
+    }
+
+    // Initial render
+    renderHeatmap(2026);
+  </script>
+</body>
+</html>

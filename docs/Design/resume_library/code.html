@@ -1,0 +1,263 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ResuMock | My Resumes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface": "#11150a",
+                    "on-tertiary-container": "#725f6c",
+                    "tertiary-fixed-dim": "#d7c0cf",
+                    "secondary-container": "#4b1ec9",
+                    "on-tertiary-fixed": "#251722",
+                    "surface-variant": "#33362a",
+                    "primary-fixed-dim": "#a3d724",
+                    "secondary": "#cabeff",
+                    "on-primary-fixed-variant": "#384e00",
+                    "on-primary": "#253500",
+                    "surface-container-lowest": "#0c0f06",
+                    "on-secondary-fixed": "#1d0061",
+                    "on-tertiary": "#3b2c37",
+                    "on-background": "#e1e4d2",
+                    "on-secondary-container": "#bcaeff",
+                    "tertiary-container": "#f4dceb",
+                    "surface-container": "#1d2115",
+                    "inverse-surface": "#e1e4d2",
+                    "surface-container-highest": "#33362a",
+                    "on-secondary-fixed-variant": "#491ac6",
+                    "error-container": "#93000a",
+                    "outline": "#8d937c",
+                    "surface-bright": "#373b2e",
+                    "secondary-fixed": "#e6deff",
+                    "primary": "#ffffff",
+                    "on-tertiary-fixed-variant": "#53424e",
+                    "tertiary": "#ffffff",
+                    "surface-container-low": "#191d12",
+                    "background": "#11150a",
+                    "on-primary-container": "#506e00",
+                    "surface-dim": "#11150a",
+                    "secondary-fixed-dim": "#cabeff",
+                    "on-primary-fixed": "#141f00",
+                    "error": "#ffb4ab",
+                    "primary-fixed": "#bef443",
+                    "outline-variant": "#434935",
+                    "on-surface-variant": "#c3c9af",
+                    "on-error-container": "#ffdad6",
+                    "inverse-on-surface": "#2e3225",
+                    "primary-container": "#bef443",
+                    "on-secondary": "#320099",
+                    "inverse-primary": "#4b6700",
+                    "tertiary-fixed": "#f4dceb",
+                    "surface-tint": "#a3d724",
+                    "surface-container-high": "#282b1f",
+                    "on-surface": "#e1e4d2",
+                    "on-error": "#690005"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-lg": "32px",
+                    "stack-sm": "8px",
+                    "gutter": "24px",
+                    "container-max": "1280px",
+                    "stack-md": "16px",
+                    "section-v-padding": "80px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Hanken Grotesk"],
+                    "body-lg": ["Hanken Grotesk"],
+                    "label-md": ["Hanken Grotesk"],
+                    "display": ["Hanken Grotesk"],
+                    "eyebrow": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "body-md": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "body-lg": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "display": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "eyebrow": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #11150a;
+            color: #e1e4d2;
+            font-family: 'Hanken Grotesk', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-card {
+            background: rgba(51, 54, 42, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(67, 73, 53, 0.5);
+        }
+        .neon-glow:hover {
+            box-shadow: 0 0 20px rgba(190, 244, 67, 0.3);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface/80 dark:bg-surface/80 backdrop-blur-md shadow-sm docked full-width top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-container-max mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-headline-md font-headline-md font-black text-on-surface dark:text-on-surface">ResuMock</span>
+<nav class="hidden md:flex items-center gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors duration-200" href="#">Dashboard</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors duration-200" href="#">Interview History</a>
+<a class="font-body-md text-body-md text-primary-fixed font-bold border-b-2 border-primary-fixed pb-1" href="#">Resume</a>
+<a class="font-body-md text-body-md text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors duration-200" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="hidden md:block font-body-md text-body-md text-on-surface-variant hover:text-primary-fixed transition-colors">Login</button>
+<button class="bg-primary-fixed text-on-primary-fixed font-bold px-5 py-2 rounded-full font-label-md text-label-md neon-glow transition-all active:scale-95">Sign Up</button>
+</div>
+</div>
+</header>
+<main class="flex-grow w-full max-w-container-max mx-auto px-6 py-12">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
+<div>
+<span class="font-eyebrow text-eyebrow text-primary-fixed uppercase tracking-widest mb-2 block">Career Assets</span>
+<h1 class="font-headline-lg text-headline-lg md:text-headline-lg text-on-surface">My Resumes</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2 max-w-xl">
+                    Manage and preview your uploaded resumes. These documents are used by our AI to tailor mock interview questions specifically to your background.
+                </p>
+</div>
+<button class="flex items-center gap-2 bg-primary-fixed text-on-primary-fixed font-bold px-6 py-3 rounded-full hover:brightness-110 transition-all neon-glow">
+<span class="material-symbols-outlined">add</span>
+<span class="font-label-md text-label-md">Upload New</span>
+</button>
+</div>
+<!-- Resume Grid / List -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Resume Card 1 -->
+<div class="glass-card p-6 rounded-2xl group hover:border-primary-fixed/50 transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="bg-primary-fixed/10 p-3 rounded-xl">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">description</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<h3 class="font-headline-md text-[20px] text-on-surface mb-1 truncate">Senior_Eng_v2.pdf</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-2 mb-8">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                    Uploaded Oct 24, 2024
+                </p>
+<div class="flex items-center gap-3">
+<button class="flex-grow bg-surface-container-high text-on-surface font-semibold py-2.5 rounded-lg border border-outline-variant hover:bg-surface-bright transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+                        View Resume
+                    </button>
+</div>
+</div>
+<!-- Resume Card 2 -->
+<div class="glass-card p-6 rounded-2xl group hover:border-primary-fixed/50 transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="bg-primary-fixed/10 p-3 rounded-xl">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">description</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<h3 class="font-headline-md text-[20px] text-on-surface mb-1 truncate">Product_Manager_Final.pdf</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-2 mb-8">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                    Uploaded Oct 18, 2024
+                </p>
+<div class="flex items-center gap-3">
+<button class="flex-grow bg-surface-container-high text-on-surface font-semibold py-2.5 rounded-lg border border-outline-variant hover:bg-surface-bright transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+                        View Resume
+                    </button>
+</div>
+</div>
+<!-- Resume Card 3 -->
+<div class="glass-card p-6 rounded-2xl group hover:border-primary-fixed/50 transition-all duration-300">
+<div class="flex justify-between items-start mb-6">
+<div class="bg-primary-fixed/10 p-3 rounded-xl">
+<span class="material-symbols-outlined text-primary-fixed text-3xl">description</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+<h3 class="font-headline-md text-[20px] text-on-surface mb-1 truncate">Google_L5_Application.pdf</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-2 mb-8">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+                    Uploaded Sep 30, 2024
+                </p>
+<div class="flex items-center gap-3">
+<button class="flex-grow bg-surface-container-high text-on-surface font-semibold py-2.5 rounded-lg border border-outline-variant hover:bg-surface-bright transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+                        View Resume
+                    </button>
+</div>
+</div>
+<!-- Empty Upload Slot -->
+<button class="border-2 border-dashed border-outline-variant hover:border-primary-fixed group rounded-2xl p-6 flex flex-col items-center justify-center transition-all min-h-[240px]">
+<div class="bg-surface-variant p-4 rounded-full mb-4 group-hover:bg-primary-fixed/20 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary-fixed text-4xl">upload_file</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant group-hover:text-on-surface">Add another resume</p>
+</button>
+</div>
+<!-- Section: Resume Insight (Bento-style detail) -->
+
+</main>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-surface border-t border-outline-variant full-width mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-12 max-w-container-max mx-auto">
+<div class="flex flex-col items-center md:items-start gap-2 mb-8 md:mb-0">
+<span class="text-body-lg font-headline-md font-bold text-on-surface">ResuMock</span>
+<p class="font-label-md text-label-md text-on-surface-variant opacity-70">© 2024 ResuMock. Next-gen interview prep.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-6">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Terms of Service</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Contact</a>
+
+
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interactions for the Resume cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0px)';
+            });
+        });
+    </script>
+
+
+</body></html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen text-sm">
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar Nav -->
+    <aside class="hidden md:flex flex-col w-16 lg:w-56 bg-[#0c0f06] border-r border-[#434935]/40 py-5 px-3 justify-between fixed top-0 bottom-0 left-0 z-40">
+      <div class="space-y-6">
+        <!-- Logo -->
+        <a href="dashboard.html" class="flex items-center gap-2.5 px-2">
+          <div class="w-8 h-8 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-lg shrink-0">R</div>
+          <span class="hidden lg:inline text-lg font-black tracking-tight text-[#e1e4d2]">ResuMock</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span class="hidden lg:inline">Dashboard</span>
+          </a>
+
+          <a href="resume-library.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">description</span>
+            <span class="hidden lg:inline">Resume Library</span>
+          </a>
+
+          <a href="history.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">history</span>
+            <span class="hidden lg:inline">Interview History</span>
+          </a>
+
+          <a href="settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-[#bef443] text-[#141f00] font-bold text-xs transition-all shadow-sm shadow-[#bef443]/10">
+            <span class="material-symbols-outlined text-lg">settings</span>
+            <span class="hidden lg:inline">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Quick Start Interview Banner -->
+      <div class="hidden lg:block p-3.5 rounded-2xl bg-[#1d2115] border border-[#434935]/50 text-xs space-y-2">
+        <div class="flex items-center gap-1.5 text-[#bef443] font-bold uppercase tracking-wider text-[10px]">
+          <span class="material-symbols-outlined text-sm">bolt</span>
+          <span>Quick Prep</span>
+        </div>
+        <p class="text-[#c3c9af] text-[11px]">Ready for a mock test?</p>
+        <a href="test-setup.html" class="block w-full py-2 bg-[#bef443] text-[#141f00] text-center font-bold text-xs rounded-full hover:bg-[#a3d724] transition-colors">
+          Start Test
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-[#11150a]/90 backdrop-blur-md border-b border-[#434935]/40 px-5 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#bef443] uppercase tracking-wider">Account Settings</span>
+          <h1 class="text-lg md:text-xl font-bold text-[#e1e4d2] tracking-tight">Preferences & Security</h1>
+        </div>
+      </header>
+
+      <!-- Settings Form Workspace Container -->
+      <div class="p-5 lg:p-6 max-w-3xl mx-auto w-full space-y-6">
+        <!-- Profile Settings Card -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#434935]/40 pb-3">
+            <div class="flex items-center gap-2 text-[#e1e4d2]">
+              <span class="material-symbols-outlined text-[#bef443]">person</span>
+              <h2 class="text-sm font-bold">Profile Details</h2>
+            </div>
+            <span class="text-[10px] text-[#c3c9af]">Personal Information</span>
+          </div>
+
+          <form onsubmit="alert('Profile changes saved successfully!'); return false;" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#c3c9af] mb-1">Full Name</label>
+                <input type="text" value="Alex Chen" class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-[#c3c9af] mb-1">Email Address</label>
+                <input type="email" value="alex.chen@example.com" class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#c3c9af] mb-1">Target Professional Role</label>
+              <select class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">
+                <option selected>Full-Stack Developer</option>
+                <option>Frontend Developer</option>
+                <option>Backend Engineer</option>
+                <option>Data Scientist</option>
+                <option>DevOps Engineer</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-[#c3c9af] mb-1">Professional Summary / Bio</label>
+              <textarea rows="3" class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">Full-Stack Software Engineer with 4 years experience building distributed web apps in React, Node.js, and PostgreSQL.</textarea>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="btn btn-primary px-5 py-2 text-xs font-bold">
+                Save Profile Changes
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Security & Password Card -->
+        <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#434935]/40 pb-3">
+            <div class="flex items-center gap-2 text-[#e1e4d2]">
+              <span class="material-symbols-outlined text-[#7C5CFA]">lock</span>
+              <h2 class="text-sm font-bold">Password & Authentication</h2>
+            </div>
+            <span class="text-[10px] text-[#c3c9af]">Security Preferences</span>
+          </div>
+
+          <form onsubmit="alert('Password updated successfully!'); return false;" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-[#c3c9af] mb-1">Current Password</label>
+                <input type="password" value="••••••••" class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-[#c3c9af] mb-1">New Password</label>
+                <input type="password" placeholder="Enter new password" class="w-full px-3.5 py-2.5 bg-[#282b1f] border border-[#434935] rounded-xl text-xs text-[#e1e4d2] outline-none focus:border-[#bef443]">
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="btn btn-ghost px-5 py-2 text-xs font-bold">
+                Update Password
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Danger Zone Section -->
+        <section class="bg-[#1d2115] border border-red-500/40 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-red-500/20 pb-3">
+            <div class="flex items-center gap-2 text-red-400">
+              <span class="material-symbols-outlined">warning</span>
+              <h2 class="text-sm font-bold">Danger Zone</h2>
+            </div>
+            <span class="text-[10px] text-red-400/80">Irreversible Actions</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xs font-bold text-[#e1e4d2]">Delete Account & Associated Data</h3>
+              <p class="text-[11px] text-[#c3c9af] mt-0.5">
+                Permanently purge your account, uploaded resumes, past interview sessions, and report analytics.
+              </p>
+            </div>
+
+            <button onclick="openDeleteModal()" class="btn btn-danger px-5 py-2 text-xs font-bold shrink-0">
+              Delete Account
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-auto border-t border-[#434935]/40 bg-[#0c0f06] px-5 py-4 text-xs text-[#c3c9af]">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <div>© 2026 ResuMock. AI Interview Practice Platform.</div>
+          <div class="flex gap-5">
+            <a href="#" class="hover:text-[#bef443]">Privacy</a>
+            <a href="#" class="hover:text-[#bef443]">Terms</a>
+            <a href="landing.html" class="hover:text-[#bef443]">Log Out</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Delete Account Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-[#1d2115] border border-red-500/50 rounded-2xl p-6 max-w-md w-full space-y-4 shadow-2xl">
+      <div class="flex items-center gap-3 text-red-400">
+        <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl">delete_forever</span>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-[#e1e4d2]">Delete Account Confirmation</h3>
+          <span class="text-[11px] text-red-400">This action cannot be undone.</span>
+        </div>
+      </div>
+
+      <p class="text-xs text-[#c3c9af] leading-relaxed">
+        Are you sure you want to permanently delete your ResuMock account? All of your uploaded resumes, generated practice sessions, and score reports will be permanently purged.
+      </p>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button onclick="closeDeleteModal()" class="btn btn-ghost px-4 py-2 text-xs font-bold">
+          Cancel
+        </button>
+        <a href="landing.html" class="btn btn-danger px-4 py-2 text-xs font-bold">
+          Confirm Permanent Delete
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0c0f06]/95 backdrop-blur-lg border-t border-[#434935]/60 flex justify-around items-center px-4 z-40 text-xs">
+    <a href="dashboard.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-[10px] font-bold">Home</span>
+    </a>
+    <a href="resume-library.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">description</span>
+      <span class="text-[10px] font-bold">Resumes</span>
+    </a>
+    <a href="history.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">history</span>
+      <span class="text-[10px] font-bold">History</span>
+    </a>
+    <a href="settings.html" class="flex flex-col items-center text-[#bef443]">
+      <span class="material-symbols-outlined text-lg">settings</span>
+      <span class="text-[10px] font-bold">Settings</span>
+    </a>
+  </nav>
+
+  <script>
+    function openDeleteModal() {
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error & Empty State Components | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] p-8 space-y-12 max-w-4xl mx-auto">
+  <div class="space-y-2 border-b border-[#434935] pb-4">
+    <h1 class="text-2xl font-black text-[#e1e4d2]">ResuMock Reusable Error & Empty State Component</h1>
+    <p class="text-xs text-[#c3c9af]">4 Unified variants styled with locked design tokens (`styles.css`).</p>
+  </div>
+
+  <!-- Variant 1: Network Error -->
+  <div class="space-y-2">
+    <span class="text-xs font-bold text-[#ffb4ab] uppercase tracking-wider">Variant 1: Network Error</span>
+    <div class="error-state-card">
+      <div class="error-state-icon network">
+        <span class="material-symbols-outlined text-4xl">wifi_off</span>
+      </div>
+      <h3 class="error-state-title">Connection Lost</h3>
+      <p class="error-state-desc">We couldn't connect to the ResuMock evaluation servers. Please check your internet connection and try again.</p>
+      <button onclick="window.location.reload()" class="btn btn-primary text-xs">
+        <span class="material-symbols-outlined text-sm">refresh</span>
+        Retry Connection
+      </button>
+    </div>
+  </div>
+
+  <!-- Variant 2: AI Busy / Rate Limit -->
+  <div class="space-y-2">
+    <span class="text-xs font-bold text-[#ffd043] uppercase tracking-wider">Variant 2: AI Engine Busy</span>
+    <div class="error-state-card">
+      <div class="error-state-icon busy">
+        <span class="material-symbols-outlined text-4xl">hourglass_empty</span>
+      </div>
+      <h3 class="error-state-title">AI Evaluation Queued</h3>
+      <p class="error-state-desc">Our AI grading nodes are currently experiencing high traffic volume. Your request is queued and will process shortly.</p>
+      <button onclick="window.location.reload()" class="btn btn-ghost text-xs">
+        <span class="material-symbols-outlined text-sm">sync</span>
+        Check Queue Status
+      </button>
+    </div>
+  </div>
+
+  <!-- Variant 3: Empty History -->
+  <div class="space-y-2">
+    <span class="text-xs font-bold text-[#B49CFF] uppercase tracking-wider">Variant 3: Empty History State</span>
+    <div class="error-state-card">
+      <div class="error-state-icon empty">
+        <span class="material-symbols-outlined text-4xl">history_toggle_off</span>
+      </div>
+      <h3 class="error-state-title">No Mock Interviews Yet</h3>
+      <p class="error-state-desc">You haven't completed any practice sessions yet. Configure your target role and resume to start your first mock interview.</p>
+      <a href="test-setup.html" class="btn btn-primary text-xs">
+        <span class="material-symbols-outlined text-sm">bolt</span>
+        Start Your First Interview
+      </a>
+    </div>
+  </div>
+
+  <!-- Variant 4: 404 Page Not Found -->
+  <div class="space-y-2">
+    <span class="text-xs font-bold text-[#c3c9af] uppercase tracking-wider">Variant 4: 404 Page Not Found</span>
+    <div class="error-state-card">
+      <div class="error-state-icon notfound">
+        <span class="material-symbols-outlined text-4xl">find_in_page</span>
+      </div>
+      <h3 class="error-state-title">Page Not Found</h3>
+      <p class="error-state-desc">The screen or report session you're looking for doesn't exist or may have been deleted from your library.</p>
+      <a href="dashboard.html" class="btn btn-primary text-xs">
+        <span class="material-symbols-outlined text-sm">home</span>
+        Return to Dashboard
+      </a>
+    </div>
+  </div>
+</body>
+</html>

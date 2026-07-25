@@ -1,0 +1,445 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>ResuMock | Next-Gen Interview Prep</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary": "#ffffff",
+                    "inverse-on-surface": "#2e3225",
+                    "on-secondary-fixed": "#1d0061",
+                    "surface-tint": "#a3d724",
+                    "inverse-surface": "#e1e4d2",
+                    "tertiary-fixed-dim": "#d7c0cf",
+                    "on-tertiary-container": "#725f6c",
+                    "surface-container-high": "#282b1f",
+                    "on-primary-fixed": "#141f00",
+                    "on-background": "#e1e4d2",
+                    "on-secondary-container": "#bcaeff",
+                    "surface-variant": "#33362a",
+                    "error-container": "#93000a",
+                    "on-primary": "#253500",
+                    "secondary-container": "#4b1ec9",
+                    "outline-variant": "#434935",
+                    "on-primary-fixed-variant": "#384e00",
+                    "primary-container": "#bef443",
+                    "surface-dim": "#11150a",
+                    "surface-container": "#1d2115",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed-variant": "#53424e",
+                    "on-primary-container": "#506e00",
+                    "tertiary-container": "#f4dceb",
+                    "secondary-fixed": "#e6deff",
+                    "on-error": "#690005",
+                    "surface": "#11150a",
+                    "outline": "#8d937c",
+                    "on-surface": "#e1e4d2",
+                    "secondary-fixed-dim": "#cabeff",
+                    "on-tertiary": "#3b2c37",
+                    "surface-bright": "#373b2e",
+                    "secondary": "#cabeff",
+                    "tertiary-fixed": "#f4dceb",
+                    "on-tertiary-fixed": "#251722",
+                    "inverse-primary": "#4b6700",
+                    "background": "#11150a",
+                    "on-surface-variant": "#c3c9af",
+                    "surface-container-lowest": "#0c0f06",
+                    "on-error-container": "#ffdad6",
+                    "on-secondary-fixed-variant": "#491ac6",
+                    "primary-fixed-dim": "#a3d724",
+                    "primary": "#ffffff",
+                    "surface-container-highest": "#33362a",
+                    "on-secondary": "#320099",
+                    "primary-fixed": "#bef443",
+                    "surface-container-low": "#191d12"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-md": "16px",
+                    "stack-sm": "8px",
+                    "stack-lg": "32px",
+                    "container-max": "1280px",
+                    "section-v-padding": "80px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "body-md": ["Hanken Grotesk"],
+                    "label-md": ["Hanken Grotesk"],
+                    "headline-lg": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "display": ["Hanken Grotesk"],
+                    "eyebrow": ["Hanken Grotesk"],
+                    "body-lg": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "headline-lg": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "display": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "eyebrow": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "body-lg": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            font-family: 'Hanken Grotesk', sans-serif;
+            background-color: #F3F0FB;
+        }
+        .dark body {
+            background-color: #11150a;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .form-tab-active {
+            border-bottom: 2px solid #bef443;
+            color: #bef443;
+        }
+        .hero-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23bef443' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2v-4h4v-2h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2v-4h4v-2H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="dark:bg-surface/80 backdrop-blur-md shadow-sm fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-2 bg-surface/95">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-container-max mx-auto">
+<div class="text-headline-md font-headline-md font-black text-on-surface dark:text-on-surface tracking-tighter">
+                ResuMock
+            </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:text-primary-fixed transition-colors duration-200" href="#features">Features</a>
+
+<a class="text-on-surface-variant dark:text-on-surface-variant font-body-md text-body-md hover:text-primary-fixed transition-colors duration-200" href="#how-it-works">How it Works</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-6 py-2 border-2 border-primary-fixed text-primary-fixed font-bold rounded-full hover:bg-primary-fixed/10 transition-all duration-200">Login</button>
+<button class="px-6 py-2 bg-primary-fixed text-on-primary-fixed font-bold rounded-full hover:scale-105 transition-transform duration-200">Sign Up</button>
+</div>
+</div>
+</nav>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+<!-- Shader Background -->
+<!-- STITCH_SHADER_START:ANIMATION_2 class="absolute inset-0 w-full h-full z-0 opacity-40 md:opacity-100" -->
+<div class="absolute inset-0 w-full h-full z-0 opacity-40 md:opacity-100" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%" width="1280" height="1024"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Soft lavender-white gradient base (#F3F0FB)
+    vec3 color1 = vec3(0.9529, 0.9412, 0.9843); 
+    // Slightly more purple shift for depth
+    vec3 color2 = vec3(0.92, 0.90, 0.97);
+    
+    // Subtle movement to keep the background "alive"
+    float dist = distance(uv, vec2(0.5 + 0.1 * sin(u_time * 0.2), 0.5 + 0.1 * cos(u_time * 0.3)));
+    vec3 color = mix(color1, color2, smoothstep(0.0, 1.0, dist));
+    
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_2 -->
+<div class="relative z-10 max-w-container-max mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+<div class="space-y-8">
+<div class="inline-block px-4 py-1.5 rounded-full border border-primary-fixed bg-primary-fixed/10">
+<span class="text-eyebrow font-eyebrow text-primary-fixed uppercase">AI-POWERED PREP</span>
+</div>
+<h1 class="font-display text-[48px] md:text-display leading-tight text-on-surface">
+                    Master your next interview with <span class="bg-gradient-to-r from-[#7C5CFA] to-[#B49CFF] bg-clip-text text-transparent">precision</span>.
+                </h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant max-w-lg">Custom mock interviews based on your resume and target job role. Leverage our cutting-edge AI to simulate the pressure of real high-stakes conversations—completely free for everyone.</p>
+<div class="flex flex-wrap gap-4">
+<button class="px-10 py-4 bg-primary-fixed text-on-primary-fixed font-bold text-body-lg rounded-full hover:scale-105 transition-all shadow-xl shadow-primary-fixed/20">
+                        Start practicing free
+                    </button>
+</div>
+<!-- Abstract patterns -->
+<div class="hero-pattern w-full h-32 opacity-20 hidden md:block"></div>
+</div>
+<!-- Auth Card -->
+<div class="lg:ml-auto w-full max-w-md bg-white dark:bg-surface-container-high rounded-[24px] shadow-2xl p-8 transition-all duration-500 transform hover:-translate-y-1" id="auth-container">
+<div class="flex border-b border-outline-variant mb-8">
+<button class="flex-1 pb-4 text-label-md font-label-md transition-all form-tab-active" id="btn-login" onclick="toggleAuth('login')">Log in</button>
+<button class="flex-1 pb-4 text-label-md font-label-md transition-all text-on-surface-variant" id="btn-signup" onclick="toggleAuth('signup')">Sign up</button>
+</div>
+<form class="space-y-6" id="auth-form">
+<div class="hidden" id="name-field">
+<label class="block text-label-md text-on-surface-variant mb-2">Full Name</label>
+<input class="w-full px-4 py-3 bg-surface-container rounded-xl border border-outline-variant focus:border-primary-fixed focus:ring-1 focus:ring-primary-fixed outline-none text-on-surface transition-all" placeholder="John Doe" type="text">
+</div>
+<div>
+<label class="block text-label-md text-on-surface-variant mb-2">Email Address</label>
+<input class="w-full px-4 py-3 bg-surface-container rounded-xl border border-outline-variant focus:border-primary-fixed focus:ring-1 focus:ring-primary-fixed outline-none text-on-surface transition-all" placeholder="name@company.com" type="email">
+</div>
+<div>
+<label class="block text-label-md text-on-surface-variant mb-2">Password</label>
+<input class="w-full px-4 py-3 bg-surface-container rounded-xl border border-outline-variant focus:border-primary-fixed focus:ring-1 focus:ring-primary-fixed outline-none text-on-surface transition-all" placeholder="••••••••" type="password">
+</div>
+<button class="w-full py-4 bg-primary-fixed text-on-primary-fixed font-bold rounded-full hover:opacity-90 transition-opacity" type="submit">
+<span id="submit-text" class="">Enter ResuMock</span>
+</button>
+<div class="text-center">
+<a class="text-label-md text-primary-fixed hover:underline" href="#">Forgot password?</a>
+</div>
+</form>
+</div>
+</div>
+</section>
+<!-- Feature Section (Dark) -->
+<section class="bg-[#15131F] py-section-v-padding relative overflow-hidden" id="features">
+<div class="max-w-container-max mx-auto px-6 relative z-10">
+<div class="mb-16 text-center">
+<h2 class="font-headline-lg text-headline-lg text-white mb-4">Precision-Engineered Preparation</h2>
+<div class="w-24 h-1 bg-primary-fixed mx-auto"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Feature 1 -->
+<div class="group p-8 rounded-3xl bg-surface-container-high border border-outline-variant hover:border-primary-fixed/50 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/10 flex items-center justify-center mb-6 group-hover:bg-primary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined text-primary-fixed group-hover:text-on-primary-fixed" data-icon="description">description</span>
+</div>
+<h3 class="font-headline-md text-[20px] text-white mb-3">Resume-aware questions</h3>
+<p class="text-on-surface-variant text-body-md">Tailored scenarios based on your specific experience and achievements listed in your CV.</p>
+</div>
+<!-- Feature 2 -->
+<div class="group p-8 rounded-3xl bg-surface-container-high border border-outline-variant hover:border-primary-fixed/50 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/10 flex items-center justify-center mb-6 group-hover:bg-primary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined text-primary-fixed group-hover:text-on-primary-fixed" data-icon="timer">timer</span>
+</div>
+<h3 class="font-headline-md text-[20px] text-white mb-3">Real interview pacing</h3>
+<p class="text-on-surface-variant text-body-md">Simulate the pressure of live assessments with timed responses and adaptive follow-ups.</p>
+</div>
+<!-- Feature 3 -->
+<div class="group p-8 rounded-3xl bg-surface-container-high border border-outline-variant hover:border-primary-fixed/50 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/10 flex items-center justify-center mb-6 group-hover:bg-primary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined text-primary-fixed group-hover:text-on-primary-fixed" data-icon="code">code</span>
+</div>
+<h3 class="font-headline-md text-[20px] text-white mb-3">Instant code grading</h3>
+<p class="text-on-surface-variant text-body-md">Real-time feedback on your algorithmic solutions, time complexity, and edge case handling.</p>
+</div>
+<!-- Feature 4 -->
+<div class="group p-8 rounded-3xl bg-surface-container-high border border-outline-variant hover:border-primary-fixed/50 transition-all duration-300">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed/10 flex items-center justify-center mb-6 group-hover:bg-primary-fixed transition-colors duration-300">
+<span class="material-symbols-outlined text-primary-fixed group-hover:text-on-primary-fixed" data-icon="bar_chart">bar_chart</span>
+</div>
+<h3 class="font-headline-md text-[20px] text-white mb-3">Detailed weak-point reports</h3>
+<p class="text-on-surface-variant text-body-md">Identify and improve specific knowledge gaps with our proprietary performance analytics engine.</p>
+</div>
+</div>
+</div>
+<!-- Decoration -->
+<div class="absolute bottom-0 right-0 w-96 h-96 bg-primary-fixed/5 blur-[120px] rounded-full translate-x-1/2 translate-y-1/2"></div>
+</section>
+<!-- Mock Interview Preview Section -->
+<section class="py-section-v-padding bg-[#F3F0FB] dark:bg-surface">
+<div class="max-w-container-max mx-auto px-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+<div class="relative">
+<div class="aspect-video bg-surface-container-highest rounded-[32px] shadow-2xl overflow-hidden border border-outline-variant p-4">
+<div class="w-full h-full bg-[#15131F] rounded-2xl relative overflow-hidden flex flex-col">
+<!-- Mock UI Header -->
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-3 h-3 rounded-full bg-red-500"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+<div class="w-3 h-3 rounded-full bg-green-500"></div>
+</div>
+<div class="text-label-md text-on-surface-variant">Interview Session #4421</div>
+</div>
+<!-- Mock Chat -->
+<div class="flex-1 p-6 space-y-6 overflow-y-auto">
+<div class="flex gap-4">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex-shrink-0"></div>
+<div class="bg-surface-container p-4 rounded-2xl rounded-tl-none text-body-md text-on-surface max-w-[80%]">
+                                        "Based on your resume, you mention experience with distributed systems. How would you handle eventual consistency in a global scale shop app?"
+                                    </div>
+</div>
+<div class="flex gap-4 justify-end">
+<div class="bg-primary-fixed/10 p-4 rounded-2xl rounded-tr-none text-body-md text-on-surface max-w-[80%] border border-primary-fixed/20">
+                                        "I would implement a saga pattern to manage distributed transactions while utilizing conflict-free replicated data types (CRDTs)..."
+                                    </div>
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed-dim flex-shrink-0"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Decor element -->
+<div class="absolute -top-8 -right-8 w-48 h-48 bg-primary-fixed/20 blur-[60px] -z-10"></div>
+</div>
+<div class="space-y-6">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Experience realism like never before.</h2>
+<p class="text-body-lg text-on-surface-variant">Our engine doesn't just ask static questions. It listens, analyzes your previous answers, and pivots the conversation just like a senior technical recruiter would at a Top-tier tech firm.</p>
+<ul class="space-y-4">
+<li class="flex items-center gap-3 text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="check_circle" data-weight="fill">check_circle</span>
+                            Adaptive Difficulty Curves
+                        </li>
+<li class="flex items-center gap-3 text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="check_circle" data-weight="fill">check_circle</span>
+                            Sentiment &amp; Tone Analysis
+                        </li>
+<li class="flex items-center gap-3 text-body-md text-on-surface">
+<span class="material-symbols-outlined text-primary-fixed" data-icon="check_circle" data-weight="fill">check_circle</span>
+                            Deep Technical Drill-downs
+                        </li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-surface border-t border-outline-variant">
+<div class="flex flex-col md:flex-row justify-between items-center w-full px-6 py-12 max-w-container-max mx-auto gap-8">
+<div class="flex flex-col items-center md:items-start gap-4">
+<div class="text-body-lg font-headline-md font-bold text-on-surface">ResuMock</div>
+<p class="text-on-surface-variant font-label-md text-label-md">© 2025 ResuMock. Next-gen interview prep.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary-fixed transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary-fixed transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant font-label-md text-label-md hover:text-primary-fixed transition-colors" href="#">Contact</a>
+
+
+</div>
+</div>
+</footer>
+<script>
+        function toggleAuth(mode) {
+            const btnLogin = document.getElementById('btn-login');
+            const btnSignup = document.getElementById('btn-signup');
+            const nameField = document.getElementById('name-field');
+            const submitText = document.getElementById('submit-text');
+            const authCard = document.getElementById('auth-container');
+
+            if (mode === 'signup') {
+                btnLogin.classList.remove('form-tab-active', 'text-primary-fixed');
+                btnLogin.classList.add('text-on-surface-variant');
+                btnSignup.classList.add('form-tab-active', 'text-primary-fixed');
+                btnSignup.classList.remove('text-on-surface-variant');
+                
+                nameField.classList.remove('hidden');
+                submitText.innerText = 'Create Account';
+            } else {
+                btnSignup.classList.remove('form-tab-active', 'text-primary-fixed');
+                btnSignup.classList.add('text-on-surface-variant');
+                btnLogin.classList.add('form-tab-active', 'text-primary-fixed');
+                btnLogin.classList.remove('text-on-surface-variant');
+                
+                nameField.classList.add('hidden');
+                submitText.innerText = 'Enter ResuMock';
+            }
+        }
+
+        // Simple scroll effect for navbar
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2', 'bg-surface/95');
+                nav.classList.remove('py-4', 'bg-surface/80');
+            } else {
+                nav.classList.add('py-4', 'bg-surface/80');
+                nav.classList.remove('py-2', 'bg-surface/95');
+            }
+        });
+    </script>
+
+
+</body></html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ResuMock | Processing Your Interview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Hanken Grotesk', sans-serif;
+            background-color: #11150a; /* Fallback for theme.background */
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom pulsing animation for the central element */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.2; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        .pulse-layer {
+            animation: pulse-ring 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Shimmer effect for the subtext transition */
+        .fade-in-out {
+            animation: fadeInOut 3s infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateY(10px); }
+            20%, 80% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Radial glow for depth */
+        .bg-glow {
+            background: radial-gradient(circle at center, rgba(163, 215, 36, 0.08) 0%, rgba(17, 21, 10, 0) 70%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#1d2115",
+                        "surface-container-low": "#191d12",
+                        "secondary-fixed": "#e6deff",
+                        "on-tertiary-container": "#725f6c",
+                        "on-primary-fixed-variant": "#384e00",
+                        "tertiary": "#ffffff",
+                        "surface-tint": "#a3d724",
+                        "tertiary-fixed": "#f4dceb",
+                        "on-surface": "#e1e4d2",
+                        "secondary-container": "#4b1ec9",
+                        "secondary": "#cabeff",
+                        "background": "#11150a",
+                        "surface-container-lowest": "#0c0f06",
+                        "primary": "#ffffff",
+                        "on-surface-variant": "#c3c9af",
+                        "on-secondary-fixed-variant": "#491ac6",
+                        "surface-bright": "#373b2e",
+                        "primary-fixed": "#bef443",
+                        "primary-container": "#bef443",
+                        "surface-container-highest": "#33362a",
+                        "on-secondary-container": "#bcaeff",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#f4dceb",
+                        "tertiary-fixed-dim": "#d7c0cf",
+                        "on-secondary": "#320099",
+                        "on-tertiary": "#3b2c37",
+                        "on-error": "#690005",
+                        "surface": "#11150a",
+                        "on-secondary-fixed": "#1d0061",
+                        "primary-fixed-dim": "#a3d724",
+                        "surface-variant": "#33362a",
+                        "on-background": "#e1e4d2",
+                        "inverse-primary": "#4b6700",
+                        "surface-dim": "#11150a",
+                        "on-primary": "#253500",
+                        "secondary-fixed-dim": "#cabeff",
+                        "outline-variant": "#434935",
+                        "inverse-surface": "#e1e4d2",
+                        "on-tertiary-fixed-variant": "#53424e",
+                        "on-tertiary-fixed": "#251722",
+                        "error-container": "#93000a",
+                        "on-primary-fixed": "#141f00",
+                        "outline": "#8d937c",
+                        "surface-container-high": "#282b1f",
+                        "on-primary-container": "#506e00",
+                        "on-error-container": "#ffdad6",
+                        "inverse-on-surface": "#2e3225"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-lg": "32px",
+                        "container-max": "1280px",
+                        "gutter": "24px",
+                        "section-v-padding": "80px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Hanken Grotesk"],
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "body-md": ["Hanken Grotesk"],
+                        "eyebrow": ["Hanken Grotesk"],
+                        "label-md": ["Hanken Grotesk"],
+                        "display": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-md": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "eyebrow": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "display": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "body-lg": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background selection:bg-primary-fixed selection:text-on-primary-fixed overflow-hidden">
+<!-- Ambient background effect -->
+<div class="fixed inset-0 z-0 bg-glow pointer-events-none"></div>
+<div class="fixed inset-0 z-0 opacity-20 pointer-events-none">
+</div>
+<!-- Main Navigation Shell (TopAppBar) -->
+<header class="bg-surface/80 dark:bg-surface/80 backdrop-blur-md sticky top-0 docked full-width z-50 shadow-sm border-none">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-container-max mx-auto">
+<div class="text-headline-md font-headline-md font-black text-on-surface dark:text-on-surface">ResuMock</div>
+<!-- Desktop Nav -->
+<nav class="hidden md:flex items-center gap-8 font-body-md text-body-md">
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors duration-200" href="#">Features</a>
+<a class="text-on-surface-variant dark:text-on-surface-variant hover:text-primary-fixed transition-colors duration-200" href="#">Resources</a>
+</nav>
+<div class="flex items-center gap-4"><div class="flex items-center gap-3 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-label-md">
+        AR
+    </div>
+<div class="flex flex-col items-start">
+<span class="text-label-md font-bold text-on-surface leading-none">Alex Rivera</span>
+<span class="text-[10px] text-on-surface-variant/60 uppercase tracking-tighter">Pro Member</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] ml-1">expand_more</span>
+</div></div>
+</div>
+</header>
+<!-- Main Content Canvas: Processing Screen -->
+<main class="relative z-10 w-full min-h-[calc(100vh-80px)] flex items-center justify-center px-gutter overflow-hidden">
+<div class="max-w-3xl w-full flex flex-col items-center text-center">
+<!-- Animated Loading Illustration Container -->
+<div class="relative w-64 h-64 mb-stack-lg flex items-center justify-center">
+<!-- Outer Pulse Rings -->
+<div class="absolute inset-0 rounded-full border-2 border-primary-fixed/20 pulse-layer"></div>
+<div class="absolute inset-4 rounded-full border border-primary-fixed/40 pulse-layer" style="animation-delay: 1s;"></div>
+<div class="absolute inset-8 rounded-full border border-secondary/30 pulse-layer" style="animation-delay: 2s;"></div>
+<!-- Central Core -->
+<div class="relative w-32 h-32 rounded-full bg-surface-container-high flex items-center justify-center overflow-hidden shadow-[0_0_50px_rgba(200,255,77,0.15)]">
+<div class="absolute inset-0 bg-gradient-to-tr from-secondary-container/30 to-primary-fixed/10 animate-pulse"></div>
+<!-- Central Icon/Illustration -->
+<div class="z-10 text-primary-fixed">
+<span class="material-symbols-outlined !text-[64px]" style="font-variation-settings: 'FILL' 1;">
+                            analytics
+                        </span>
+</div>
+</div>
+<!-- Floating Tech Bits -->
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 animate-bounce transition-all duration-1000" style="animation-duration: 3s;">
+<span class="material-symbols-outlined text-primary-fixed-dim !text-[24px]">terminal</span>
+</div>
+<div class="absolute top-1/4 -right-2 animate-pulse" style="animation-duration: 4s;">
+<span class="material-symbols-outlined text-secondary !text-[24px]">code</span>
+</div>
+<div class="absolute bottom-1/4 -left-4 animate-pulse" style="animation-duration: 5s;">
+<span class="material-symbols-outlined text-on-primary-container !text-[24px]">psychology</span>
+</div>
+</div>
+<!-- Headline -->
+<h1 class="font-headline-lg text-headline-lg mb-stack-md text-on-surface tracking-tight">
+                Grading your interview<span class="text-primary-fixed">...</span>
+</h1>
+<!-- Rotating Subtext Lines -->
+<div class="h-8 overflow-hidden">
+<div class="flex flex-col items-center" id="subtext-container">
+<p class="subtext-item font-body-lg text-body-lg text-on-surface-variant h-8 flex items-center justify-center">Reviewing your DSA answers...</p>
+<p class="subtext-item font-body-lg text-body-lg text-on-surface-variant h-8 hidden items-center justify-center">Analyzing your project responses...</p>
+<p class="subtext-item font-body-lg text-body-lg text-on-surface-variant h-8 hidden items-center justify-center">Evaluating behavioral signals...</p>
+<p class="subtext-item font-body-lg text-body-lg text-on-surface-variant h-8 hidden items-center justify-center">Finalizing your report...</p>
+</div>
+</div>
+<!-- Progress Meter -->
+<div class="w-full max-w-md mt-stack-lg bg-surface-container-highest h-1 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-secondary-container via-primary-fixed to-secondary-container w-0 transition-all duration-300 ease-out shadow-[0_0_15px_rgba(200,255,77,0.4)]" id="progress-bar"></div>
+</div>
+<div class="mt-stack-sm flex justify-between w-full max-w-md font-label-md text-label-md text-on-surface-variant/60 uppercase tracking-widest">
+<span>AI Processing</span>
+<span id="percent-text">0%</span>
+</div>
+</div>
+</main>
+<!-- Footer (Suppressed for focused state, but keeping invisible placeholder if required by JSON logic - however, user wants "Processing Screen" which is task-focused, usually footers are hidden here. Let's include a minimal version as per the prompt's layout request for "Full-screen centered layout" usually implies no standard shell clutter). -->
+<footer class="hidden md:flex flex-col md:flex-row justify-between items-center w-full px-6 py-8 max-w-container-max mx-auto border-t border-outline-variant opacity-20 hover:opacity-100 transition-opacity">
+<div class="font-label-md text-label-md text-on-surface-variant">© 2024 ResuMock. Next-gen interview prep.</div>
+<div class="flex gap-6 mt-4 md:mt-0">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary-fixed transition-colors" href="#">Terms of Service</a>
+</div>
+</footer>
+<!-- Interaction Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const subtexts = document.querySelectorAll('.subtext-item');
+            const progressBar = document.getElementById('progress-bar');
+            const percentText = document.getElementById('percent-text');
+            let currentIdx = 0;
+            let progress = 0;
+
+            // Rotation Logic for Subtext
+            function rotateSubtext() {
+                subtexts[currentIdx].classList.add('hidden');
+                subtexts[currentIdx].classList.remove('flex', 'fade-in-out');
+                
+                currentIdx = (currentIdx + 1) % subtexts.length;
+                
+                subtexts[currentIdx].classList.remove('hidden');
+                subtexts[currentIdx].classList.add('flex', 'fade-in-out');
+            }
+
+            // Progress Simulation Logic
+            function updateProgress() {
+                if (progress < 100) {
+                    // Random small increments to feel more realistic/thoughtful
+                    progress += Math.floor(Math.random() * 5) + 1;
+                    if (progress > 100) progress = 100;
+                    
+                    progressBar.style.width = `${progress}%`;
+                    percentText.innerText = `${progress}%`;
+                    
+                    // Slightly adjust speed based on progress
+                    const nextInterval = progress > 80 ? 800 : 300;
+                    setTimeout(updateProgress, nextInterval);
+                } else {
+                    // Success visual
+                    progressBar.classList.replace('via-primary-fixed', 'via-primary');
+                    percentText.innerText = "Complete";
+                }
+            }
+
+            // Init
+            subtexts[0].classList.add('fade-in-out');
+            setInterval(rotateSubtext, 3000);
+            setTimeout(updateProgress, 500);
+
+            // Subtle mouse parallax effect for the core
+            const mainCanvas = document.querySelector('main');
+            const core = document.querySelector('.relative.w-32.h-32');
+            
+            mainCanvas.addEventListener('mousemove', (e) => {
+                const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+                const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+                core.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg) translateY(${yAxis/2}px)`;
+            });
+        });
+    </script>
+</body></html>

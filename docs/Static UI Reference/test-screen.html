@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Environment | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen flex flex-col justify-between text-sm selection:bg-[#bef443] selection:text-[#141f00]">
+  <!-- 1. Top Header & Real-time Timer Bar -->
+  <header class="bg-[#0c0f06] border-b border-[#434935]/40 h-14 sticky top-0 z-50 px-5 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <a href="dashboard.html" class="flex items-center gap-2" title="Return to Dashboard">
+        <div class="w-7 h-7 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-sm">R</div>
+        <span class="font-bold text-sm text-[#e1e4d2] hidden sm:inline">ResuMock Test</span>
+      </a>
+
+      <div class="h-4 w-px bg-[#434935]/60 hidden sm:block"></div>
+
+      <!-- Question Progress Bar -->
+      <div class="flex items-center gap-3">
+        <span id="question-progress-label" class="text-xs font-semibold text-[#c3c9af]">Question 1 of 10</span>
+        <div class="w-32 h-1.5 bg-[#282b1f] rounded-full overflow-hidden hidden md:block">
+          <div id="question-progress-bar" class="h-full bg-[#bef443] w-[10%] transition-all duration-300"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master Timer & Submit CTA -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-1.5 px-3 py-1 bg-[#1d2115] border border-[#434935] rounded-full text-xs text-[#bef443] font-mono-code font-bold">
+        <span class="material-symbols-outlined text-sm">timer</span>
+        <span id="test-timer">45:00</span>
+      </div>
+
+      <a href="processing.html" class="btn btn-primary px-4 py-1.5 text-xs font-bold shadow-md">
+        Submit Interview
+      </a>
+    </div>
+  </header>
+
+  <!-- 2. Main Question & Code Split Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-5 grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-0 overflow-hidden">
+    <!-- Left Panel: Question Prompt -->
+    <section class="bg-[#1d2115] border border-[#434935] rounded-2xl p-5 flex flex-col justify-between overflow-y-auto space-y-4 max-h-[75vh]">
+      <div class="space-y-4">
+        <!-- Question Category Badges -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="q-category-badge" class="badge badge-dsa text-[10px]">DSA • Section 1</span>
+            <span id="q-difficulty-badge" class="px-2.5 py-0.5 rounded-full bg-[#33362a] text-[#c3c9af] text-[10px] font-bold">Medium</span>
+          </div>
+          <span id="q-points" class="text-[11px] text-[#c3c9af]">Points: 100</span>
+        </div>
+
+        <h1 id="q-title" class="text-xl font-extrabold text-[#e1e4d2]">1. Two Sum Algorithm</h1>
+
+        <div id="q-statement" class="text-xs text-[#c3c9af] space-y-3 leading-relaxed">
+          <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return <em>indices of the two numbers such that they add up to target</em>.</p>
+          <p>You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the same element twice.</p>
+        </div>
+
+        <!-- Examples Block -->
+        <div class="space-y-2 pt-2">
+          <span class="text-[11px] font-bold text-[#bef443] uppercase tracking-wider">Example 1:</span>
+          <div id="q-example" class="p-3 bg-[#0c0f06] border border-[#434935] rounded-xl font-mono-code text-xs text-[#e1e4d2]">
+            <strong>Input:</strong> nums = [2,7,11,15], target = 9<br>
+            <strong>Output:</strong> [0,1]
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-[11px] font-bold text-[#bef443] uppercase tracking-wider">Constraints:</span>
+          <ul id="q-constraints" class="list-disc pl-5 text-[11px] text-[#c3c9af] font-mono-code space-y-0.5">
+            <li>2 &lt;= nums.length &lt;= 10<sup>4</sup></li>
+            <li>-10<sup>9</sup> &lt;= nums[i] &lt;= 10<sup>9</sup></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Code / Answer Workspace -->
+    <section class="bg-[#0c0f06] border border-[#434935] rounded-2xl flex flex-col justify-between overflow-hidden max-h-[75vh]">
+      <!-- Editor Bar Header -->
+      <div class="px-4 py-2.5 bg-[#1d2115] border-b border-[#434935] flex items-center justify-between">
+        <div class="flex items-center gap-3 text-xs">
+          <span id="file-name-badge" class="font-bold text-[#e1e4d2]">Solution.py</span>
+          <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-[#282b1f] border border-[#434935] rounded-lg px-2 py-1 text-xs text-[#c3c9af] outline-none">
+            <option value="python">Python 3</option>
+            <option value="javascript">JavaScript (Node.js)</option>
+            <option value="java">Java 17</option>
+            <option value="cpp">C++ 20</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="runJudge0Check()" class="px-3 py-1 bg-[#282b1f] hover:bg-[#33362a] text-[#bef443] font-bold text-xs rounded-lg border border-[#434935] flex items-center gap-1.5 transition-colors">
+            <span class="material-symbols-outlined text-sm">play_arrow</span>
+            Run Tests
+          </button>
+        </div>
+      </div>
+
+      <!-- Code Editor Input Area -->
+      <div id="code-editor-area" class="p-4 font-mono-code text-xs flex-1 overflow-y-auto bg-[#0c0f06] text-[#e1e4d2] space-y-1">
+        <!-- Dynamic code template injected here -->
+      </div>
+
+      <!-- Judge0 Output Drawer -->
+      <div id="judge0-output" class="p-3 bg-[#1d2115] border-t border-[#434935] text-xs font-mono-code flex items-center justify-between">
+        <div class="flex items-center gap-2 text-[#bef443]">
+          <span class="material-symbols-outlined text-sm">check_circle</span>
+          <span>Judge0: Ready for test case execution</span>
+        </div>
+        <span class="text-[10px] text-[#c3c9af]">Memory: -- MB</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. Bottom Controls & Pagination Bar -->
+  <footer class="bg-[#0c0f06] border-t border-[#434935]/40 py-3 px-5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <button id="prev-btn" onclick="navigateQuestion(-1)" class="px-4 py-2 border border-[#434935] text-[#c3c9af] hover:text-[#e1e4d2] text-xs font-bold rounded-full flex items-center gap-1.5 opacity-50 cursor-not-allowed" disabled>
+        <span class="material-symbols-outlined text-sm">arrow_back</span>
+        Previous
+      </button>
+
+      <!-- Question Navigation Dots (Interactive 10 dots) -->
+      <div id="question-dots-container" class="hidden sm:flex items-center gap-2">
+        <!-- Injected via script -->
+      </div>
+
+      <button id="next-btn" onclick="navigateQuestion(1)" class="px-5 py-2 bg-[#bef443] text-[#141f00] font-bold text-xs rounded-full flex items-center gap-1.5 hover:bg-[#a3d724] transition-colors shadow-md">
+        Next Question
+        <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    // 10 Mock Questions Dataset
+    const questions = [
+      {
+        id: 1,
+        title: "1. Two Sum Algorithm",
+        category: "DSA • Section 1",
+        categoryClass: "badge-dsa",
+        difficulty: "Easy",
+        points: "100",
+        statement: `<p>Given an array of integers <code>nums</code> and an integer <code>target</code>, return <em>indices of the two numbers such that they add up to target</em>.</p>`,
+        example: `<strong>Input:</strong> nums = [2,7,11,15], target = 9<br><strong>Output:</strong> [0,1]`,
+        constraints: `<li>2 &lt;= nums.length &lt;= 10<sup>4</sup></li><li>-10<sup>9</sup> &lt;= nums[i] &lt;= 10<sup>9</sup></li>`,
+        codeTemplates: {
+          python: `class Solution:\n    def twoSum(self, nums: List[int], target: int) -> List[int]:\n        seen = {}\n        for i, num in enumerate(nums):\n            diff = target - num\n            if diff in seen:\n                return [seen[diff], i]\n            seen[num] = i\n        return []`,
+          javascript: `function twoSum(nums, target) {\n    const seen = new Map();\n    for (let i = 0; i < nums.length; i++) {\n        const diff = target - nums[i];\n        if (seen.has(diff)) return [seen.get(diff), i];\n        seen.set(nums[i], i);\n    }\n    return [];\n}`,
+          java: `class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> map = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int diff = target - nums[i];\n            if (map.containsKey(diff)) return new int[]{map.get(diff), i};\n            map.put(nums[i], i);\n        }\n        return new int[0];\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        unordered_map<int, int> seen;\n        for (int i = 0; i < nums.size(); i++) {\n            int diff = target - nums[i];\n            if (seen.count(diff)) return {seen[diff], i};\n            seen[nums[i]] = i;\n        }\n        return {};\n    }\n};`
+        }
+      },
+      {
+        id: 2,
+        title: "2. Validate Binary Search Tree",
+        category: "DSA • Section 1",
+        categoryClass: "badge-dsa",
+        difficulty: "Medium",
+        points: "100",
+        statement: `<p>Given the <code>root</code> of a binary tree, determine if it is a valid binary search tree (BST).</p>`,
+        example: `<strong>Input:</strong> root = [2,1,3]<br><strong>Output:</strong> true`,
+        constraints: `<li>1 &lt;= Node count &lt;= 10<sup>4</sup></li><li>-2<sup>31</sup> &lt;= Node.val &lt;= 2<sup>31</sup> - 1</li>`,
+        codeTemplates: {
+          python: `class Solution:\n    def isValidBST(self, root: Optional[TreeNode]) -> bool:\n        def validate(node, low, high):\n            if not node: return True\n            if not (low < node.val < high): return False\n            return validate(node.left, low, node.val) and validate(node.right, node.val, high)\n        return validate(root, float('-inf'), float('inf'))`,
+          javascript: `function isValidBST(root) {\n    function validate(node, low, high) {\n        if (!node) return true;\n        if (node.val <= low || node.val >= high) return false;\n        return validate(node.left, low, node.val) && validate(node.right, node.val, high);\n    }\n    return validate(root, -Infinity, Infinity);\n}`,
+          java: `class Solution {\n    public boolean isValidBST(TreeNode root) {\n        return validate(root, null, null);\n    }\n    private boolean validate(TreeNode node, Integer low, Integer high) {\n        if (node == null) return true;\n        if ((low != null && node.val <= low) || (high != null && node.val >= high)) return false;\n        return validate(node.left, low, node.val) && validate(node.right, node.val, high);\n    }\n}`,
+          cpp: `class Solution {\npublic:\n    bool isValidBST(TreeNode* root) {\n        return validate(root, nullptr, nullptr);\n    }\n    bool validate(TreeNode* node, long long* low, long long* high) {\n        if (!node) return true;\n        if ((low && node->val <= *low) || (high && node->val >= *high)) return false;\n        long long val = node->val;\n        return validate(node->left, low, &val) && validate(node->right, &val, high);\n    }\n};`
+        }
+      },
+      {
+        id: 3,
+        title: "3. LRU Cache Implementation",
+        category: "DSA • Section 1",
+        categoryClass: "badge-dsa",
+        difficulty: "Hard",
+        points: "150",
+        statement: `<p>Design a data structure that follows the constraints of a <strong>Least Recently Used (LRU) Cache</strong>.</p>`,
+        example: `<strong>Input:</strong> ["LRUCache", "put", "put", "get"] -> [[2], [1, 1], [2, 2], [1]]<br><strong>Output:</strong> [null, null, null, 1]`,
+        constraints: `<li>1 &lt;= capacity &lt;= 3000</li><li>get and put must run in O(1) time complexity.</li>`,
+        codeTemplates: {
+          python: `class LRUCache:\n    def __init__(self, capacity: int):\n        self.cap = capacity\n        self.cache = OrderedDict()\n    def get(self, key: int) -> int:\n        if key not in self.cache: return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache:\n            self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.cap:\n            self.cache.popitem(last=False)`,
+          javascript: `class LRUCache {\n    constructor(capacity) {\n        this.capacity = capacity;\n        this.map = new Map();\n    }\n    get(key) {\n        if (!this.map.has(key)) return -1;\n        const val = this.map.get(key);\n        this.map.delete(key);\n        this.map.set(key, val);\n        return val;\n    }\n    put(key, value) {\n        if (this.map.has(key)) this.map.delete(key);\n        this.map.set(key, value);\n        if (this.map.size > this.capacity) {\n            const firstKey = this.map.keys().next().value;\n            this.map.delete(firstKey);\n        }\n    }\n}`,
+          java: `class LRUCache extends LinkedHashMap<Integer, Integer> {\n    private int capacity;\n    public LRUCache(int capacity) {\n        super(capacity, 0.75f, true);\n        this.capacity = capacity;\n    }\n    public int get(int key) {\n        return super.getOrDefault(key, -1);\n    }\n    public void put(int key, int value) {\n        super.put(key, value);\n    }\n    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {\n        return size() > capacity;\n    }\n}`,
+          cpp: `class LRUCache {\n    int cap;\n    list<pair<int, int>> l;\n    unordered_map<int, list<pair<int, int>>::iterator> m;\npublic:\n    LRUCache(int capacity) : cap(capacity) {}\n    int get(int key) {\n        if (!m.count(key)) return -1;\n        l.splice(l.begin(), l, m[key]);\n        return m[key]->second;\n    }\n    void put(int key, int value) {\n        if (m.count(key)) {\n            l.splice(l.begin(), l, m[key]);\n            m[key]->second = value;\n            return;\n        }\n        if (l.size() == cap) {\n            auto d_key = l.back().first;\n            l.pop_back();\n            m.erase(d_key);\n        }\n        l.push_front({key, value});\n        m[key] = l.begin();\n    }\n};`
+        }
+      },
+      {
+        id: 4,
+        title: "4. Distributed Message Bus Scaling",
+        category: "System Design • Section 2",
+        categoryClass: "badge-project",
+        difficulty: "Hard",
+        points: "150",
+        statement: `<p>How would you design a distributed WebSocket messaging cluster that handles 1M concurrent connections during traffic spikes?</p>`,
+        example: `<strong>Scenario:</strong> Peak traffic spike with node failure. Explain broker pub/sub resilience.`,
+        constraints: `<li>Sub-100ms message latency globally.</li><li>No dropped connection state.</li>`,
+        codeTemplates: {
+          python: `# System Architecture Response:\n# 1. Use Redis Pub/Sub or Kafka as central message bus.\n# 2. Implement heartbeat ping/pong ACK on WebSocket nodes.\n# 3. Horizontal auto-scaling with ALB sticky sessions.`,
+          javascript: `// System Architecture Response:\n// 1. Redis Pub/Sub cluster for topic broadcast\n// 2. WebSocket gateway layer with Node.js & Cluster module\n// 3. ACK acknowledgements & reconnection queue`,
+          java: `// System Architecture Response:\n// 1. Spring WebFlux reactive WebSockets\n// 2. Apache Kafka event stream partitioning\n// 3. Distributed Redis session store`,
+          cpp: `// System Architecture Response:\n// 1. uWebSockets C++ engine for high concurrency\n// 2. Shared memory ring buffers\n// 3. Distributed consensus broker`
+        }
+      },
+      {
+        id: 5,
+        title: "5. Database Sharding Strategy",
+        category: "System Design • Section 2",
+        categoryClass: "badge-project",
+        difficulty: "Medium",
+        points: "100",
+        statement: `<p>Explain consistent hashing and how it avoids massive key re-mapping when database nodes join or leave a cluster.</p>`,
+        example: `<strong>Scenario:</strong> Adding 2 database nodes to a 10-node cluster.`,
+        constraints: `<li>Minimize data migration overhead.</li>`,
+        codeTemplates: {
+          python: `# Consistent Hashing Implementation:\n# Map nodes and keys onto a virtual ring using MD5/SHA-256.\n# Add virtual nodes to ensure uniform key distribution.`,
+          javascript: `// Consistent Hashing Implementation:\n// 1. Hash ring mapping (0 to 2^32 - 1)\n// 2. Virtual nodes per physical server for balance`,
+          java: `// Consistent Hashing Implementation:\n// 1. TreeMap for ring lookup\n// 2. Re-hash subset K/N keys upon server churn`,
+          cpp: `// Consistent Hashing Implementation:\n// 1. std::map ring lookup\n// 2. Virtual node replication`
+        }
+      },
+      {
+        id: 6,
+        title: "6. Handling Conflict-Free Replicated Data (CRDTs)",
+        category: "System Design • Section 2",
+        categoryClass: "badge-project",
+        difficulty: "Hard",
+        points: "150",
+        statement: `<p>Describe state-based vs operation-based CRDTs for offline collaborative document editing.</p>`,
+        example: `<strong>Scenario:</strong> Concurrent edits to position offset 14.`,
+        constraints: `<li>Eventual convergence without central lock.</li>`,
+        codeTemplates: {
+          python: `# CRDT Convergence Logic:\n# State-based: Merge function must be idempotent, commutative, associative.\n# Operation-based: Require causal message delivery ordering.`,
+          javascript: `// CRDT Convergence Logic:\n// State-based (CvRDT) vs Op-based (CmRDT)\n// LWW-Element-Set (Last-Write-Wins)`,
+          java: `// CRDT Convergence Logic:\n// Idempotent vector clocks & state merging`,
+          cpp: `// CRDT Convergence Logic:\n// State-based lattice join operations`
+        }
+      },
+      {
+        id: 7,
+        title: "7. Conflict Resolution & Team Leadership",
+        category: "Behavioral • Section 3",
+        categoryClass: "badge-culture",
+        difficulty: "Standard",
+        points: "100",
+        statement: `<p>Tell me about a time you disagreed with a senior engineer's technical architectural decision. How did you resolve it?</p>`,
+        example: `<strong>STAR Method:</strong> Situation, Task, Action, Result.`,
+        constraints: `<li>Focus on data-driven compromise and professional respect.</li>`,
+        codeTemplates: {
+          python: `# Behavioral Response (STAR):\n# S: Microservices migration vs monolith decision\n# T: Evaluate latency impacts\n# A: Built a quick benchmark prototype to show empirical data\n# R: Team agreed on hybrid modular monolith`,
+          javascript: `// Behavioral Response (STAR):\n// S: GraphQL vs REST API dispute\n// T: Align team on developer velocity & network payload\n// A: Presented POC metrics to engineering lead\n// R: Standardized GraphQL for mobile, REST for web`,
+          java: `// Behavioral Response (STAR):\n// S: Database migration dispute\n// A: Benchmarked performance under peak load\n// R: Unanimous architectural consensus`,
+          cpp: `// Behavioral Response (STAR):\n// S: Memory allocation strategy disagreement\n// R: Empirical profiler evidence resolved debate`
+        }
+      },
+      {
+        id: 8,
+        title: "8. Handling Project Delays & Deadlines",
+        category: "Behavioral • Section 3",
+        categoryClass: "badge-culture",
+        difficulty: "Standard",
+        points: "100",
+        statement: `<p>Describe a scenario where a critical deliverable was falling behind schedule. What steps did you take?</p>`,
+        example: `<strong>STAR Method:</strong> Focus on scope negotiation and transparent communication.`,
+        constraints: `<li>Maintain code quality while unblocking launch.</li>`,
+        codeTemplates: {
+          python: `# Behavioral Response (STAR):\n# S: Third-party API dependency was delayed 2 weeks before launch\n# T: Protect launch timeline\n# A: Built mock adapter layer & cut non-essential UI features\n# R: Shipped MVP on target date with zero regressions`,
+          javascript: `// Behavioral Response (STAR):\n// S: Feature scope creep on sprint deadline\n// A: Re-prioritized P0 vs P1 items with product manager\n// R: On-time delivery with zero critical bugs`,
+          java: `// Behavioral Response (STAR):\n// S: Unexpected blocking security vulnerability\n// R: Managed stakeholder expectations & delivered hotfix`,
+          cpp: `// Behavioral Response (STAR):\n// S: Critical hardware driver release delay\n// R: Deployed fallback software emulation layer`
+        }
+      },
+      {
+        id: 9,
+        title: "9. System Failure Post-Mortem",
+        category: "Behavioral • Section 3",
+        categoryClass: "badge-culture",
+        difficulty: "Medium",
+        points: "100",
+        statement: `<p>Have you ever caused a production outage or high-severity incident? What happened and what did you learn?</p>`,
+        example: `<strong>Blameless Post-Mortem:</strong> Incident response and preventive automation.`,
+        constraints: `<li>Emphasize blameless culture and automated safeguards.</li>`,
+        codeTemplates: {
+          python: `# Behavioral Response (STAR):\n# S: Unindexed SQL migration locked production database for 12 mins\n# T: Restore availability and prevent recurrence\n# A: Rolled back migration, added CI linter for missing indexes\n# R: Zero production outages since linter implementation`,
+          javascript: `// Behavioral Response (STAR):\n// S: Broken npm dependency update broke staging\n// A: Introduced lockfile integrity checks & canary deploys\n// R: Improved deployment reliability`,
+          java: `// Behavioral Response (STAR):\n// S: Memory leak in worker thread pool\n// R: Added automated heap dump alerts & thread limits`,
+          cpp: `// Behavioral Response (STAR):\n// S: Null pointer crash in legacy C++ module\n// R: Migrated codebase to smart pointers & strict static analysis`
+        }
+      },
+      {
+        id: 10,
+        title: "10. Technical Vision & Continuous Growth",
+        category: "Behavioral • Section 3",
+        categoryClass: "badge-culture",
+        difficulty: "Standard",
+        points: "100",
+        statement: `<p>How do you evaluate new technologies before introducing them into an engineering team's stack?</p>`,
+        example: `<strong>Evaluation Criteria:</strong> Community support, maintainability, team learning curve, performance.`,
+        constraints: `<li>Balance innovation with long-term code maintenance.</li>`,
+        codeTemplates: {
+          python: `# Technical Evaluation Framework:\n# 1. Community health & active open-source maintenance\n# 2. Type safety & ecosystem interoperability\n# 3. Micro-benchmark performance vs operational overhead`,
+          javascript: `// Technical Evaluation Framework:\n// 1. Bundle size & tree-shaking support\n// 2. Developer experience & tooling maturity\n// 3. Security audit history`,
+          java: `// Technical Evaluation Framework:\n// 1. JVM compatibility & memory footprint\n// 2. Enterprise support & LTS roadmap`,
+          cpp: `// Technical Evaluation Framework:\n// 1. Zero-cost abstraction verification\n// 2. Cross-platform compiler support`
+        }
+      }
+    ];
+
+    let currentQuestionIdx = 0;
+    let selectedLang = 'python';
+    let timerSeconds = 2700; // 45:00
+
+    // 1. Real-time Ticking Countdown Timer
+    setInterval(() => {
+      if (timerSeconds <= 0) return;
+      timerSeconds--;
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      document.getElementById('test-timer').innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }, 1000);
+
+    // 2. Render Question Details
+    function renderQuestion(idx) {
+      const q = questions[idx];
+      document.getElementById('question-progress-label').innerText = `Question ${q.id} of 10`;
+      document.getElementById('question-progress-bar').style.width = `${((q.id) / 10) * 100}%`;
+
+      document.getElementById('q-category-badge').className = `badge ${q.categoryClass} text-[10px]`;
+      document.getElementById('q-category-badge').innerText = q.category;
+      document.getElementById('q-difficulty-badge').innerText = q.difficulty;
+      document.getElementById('q-points').innerText = `Points: ${q.points}`;
+
+      document.getElementById('q-title').innerText = q.title;
+      document.getElementById('q-statement').innerHTML = q.statement;
+      document.getElementById('q-example').innerHTML = q.example;
+      document.getElementById('q-constraints').innerHTML = q.constraints;
+
+      // Update Code Editor
+      renderCodeEditor();
+
+      // Update Nav Buttons
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+
+      if (idx === 0) {
+        prevBtn.disabled = true;
+        prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        prevBtn.disabled = false;
+        prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      if (idx === 9) {
+        nextBtn.innerHTML = `Submit Interview <span class="material-symbols-outlined text-sm">check_circle</span>`;
+      } else {
+        nextBtn.innerHTML = `Next Question <span class="material-symbols-outlined text-sm">arrow_forward</span>`;
+      }
+
+      // Update Dots
+      renderDots();
+    }
+
+    // 3. Render Editor & File Extension
+    function renderCodeEditor() {
+      const q = questions[currentQuestionIdx];
+      const code = q.codeTemplates[selectedLang] || q.codeTemplates.python;
+
+      const extMap = { python: 'py', javascript: 'js', java: 'java', cpp: 'cpp' };
+      document.getElementById('file-name-badge').innerText = `Solution.${extMap[selectedLang]}`;
+
+      const lines = code.split('\n');
+      let html = '';
+      lines.forEach((line, i) => {
+        const escaped = line.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        html += `<div class="flex"><span class="w-8 text-[#434935] select-none text-right pr-3 shrink-0">${i+1}</span><span class="flex-1 whitespace-pre">${escaped}</span></div>`;
+      });
+
+      document.getElementById('code-editor-area').innerHTML = html;
+    }
+
+    function changeLanguage(lang) {
+      selectedLang = lang;
+      renderCodeEditor();
+    }
+
+    // 4. Question Navigation
+    function navigateQuestion(dir) {
+      if (dir === 1 && currentQuestionIdx === 9) {
+        window.location.href = "processing.html";
+        return;
+      }
+      currentQuestionIdx += dir;
+      if (currentQuestionIdx < 0) currentQuestionIdx = 0;
+      if (currentQuestionIdx > 9) currentQuestionIdx = 9;
+      renderQuestion(currentQuestionIdx);
+    }
+
+    function jumpToQuestion(idx) {
+      currentQuestionIdx = idx;
+      renderQuestion(currentQuestionIdx);
+    }
+
+    // 5. Render 10 Dots
+    function renderDots() {
+      const container = document.getElementById('question-dots-container');
+      let html = '';
+      for (let i = 0; i < 10; i++) {
+        if (i === currentQuestionIdx) {
+          html += `<span onclick="jumpToQuestion(${i})" class="w-3.5 h-3.5 rounded-full bg-[#bef443] ring-2 ring-[#bef443]/40 cursor-pointer" title="Q${i+1}: Current"></span>`;
+        } else if (i < currentQuestionIdx) {
+          html += `<span onclick="jumpToQuestion(${i})" class="w-2.5 h-2.5 rounded-full bg-[#bef443] cursor-pointer" title="Q${i+1}: Solved"></span>`;
+        } else {
+          html += `<span onclick="jumpToQuestion(${i})" class="w-2.5 h-2.5 rounded-full bg-[#33362a] cursor-pointer hover:bg-[#bef443]/50" title="Q${i+1}: Pending"></span>`;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    // 6. Judge0 Execution Simulator
+    function runJudge0Check() {
+      const output = document.getElementById('judge0-output');
+      output.innerHTML = `
+        <div class="flex items-center gap-2 text-[#bef443] font-bold animate-pulse">
+          <span class="material-symbols-outlined text-sm animate-spin">sync</span>
+          <span>Running Judge0 Test Cases for Q${currentQuestionIdx + 1}...</span>
+        </div>`;
+      setTimeout(() => {
+        output.innerHTML = `
+          <div class="flex items-center gap-2 text-[#bef443]">
+            <span class="material-symbols-outlined text-sm">check_circle</span>
+            <span>Judge0: All 3/3 Test Cases Passed (Runtime: 38ms)</span>
+          </div>
+          <span class="text-[10px] text-[#c3c9af]">Memory: 16.1 MB</span>`;
+      }, 600);
+    }
+
+    // Initialize Page
+    renderQuestion(0);
+  </script>
+</body>
+</html>

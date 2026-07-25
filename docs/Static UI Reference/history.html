@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview History | ResuMock</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#11150a] text-[#e1e4d2] min-h-screen text-sm">
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar Nav -->
+    <aside class="hidden md:flex flex-col w-16 lg:w-56 bg-[#0c0f06] border-r border-[#434935]/40 py-5 px-3 justify-between fixed top-0 bottom-0 left-0 z-40">
+      <div class="space-y-6">
+        <!-- Logo -->
+        <a href="dashboard.html" class="flex items-center gap-2.5 px-2">
+          <div class="w-8 h-8 rounded-lg bg-[#bef443] text-[#141f00] flex items-center justify-center font-black text-lg shrink-0">R</div>
+          <span class="hidden lg:inline text-lg font-black tracking-tight text-[#e1e4d2]">ResuMock</span>
+        </a>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            <span class="hidden lg:inline">Dashboard</span>
+          </a>
+
+          <a href="resume-library.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">description</span>
+            <span class="hidden lg:inline">Resume Library</span>
+          </a>
+
+          <a href="history.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-[#bef443] text-[#141f00] font-bold text-xs transition-all shadow-sm shadow-[#bef443]/10">
+            <span class="material-symbols-outlined text-lg">history</span>
+            <span class="hidden lg:inline">Interview History</span>
+          </a>
+
+          <a href="settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded-full text-[#c3c9af] hover:bg-[#282b1f] hover:text-[#e1e4d2] font-semibold text-xs transition-all">
+            <span class="material-symbols-outlined text-lg">settings</span>
+            <span class="hidden lg:inline">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Quick Start Interview Banner -->
+      <div class="hidden lg:block p-3.5 rounded-2xl bg-[#1d2115] border border-[#434935]/50 text-xs space-y-2">
+        <div class="flex items-center gap-1.5 text-[#bef443] font-bold uppercase tracking-wider text-[10px]">
+          <span class="material-symbols-outlined text-sm">bolt</span>
+          <span>Quick Prep</span>
+        </div>
+        <p class="text-[#c3c9af] text-[11px]">Ready for a mock test?</p>
+        <a href="test-setup.html" class="block w-full py-2 bg-[#bef443] text-[#141f00] text-center font-bold text-xs rounded-full hover:bg-[#a3d724] transition-colors">
+          Start Test
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-[#11150a]/90 backdrop-blur-md border-b border-[#434935]/40 px-5 py-3 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-[#bef443] uppercase tracking-wider">Candidate Portal</span>
+          <h1 class="text-lg md:text-xl font-bold text-[#e1e4d2] tracking-tight">Interview History</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a href="test-setup.html" class="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#bef443] text-[#141f00] font-bold text-xs rounded-full hover:scale-105 transition-all">
+            <span class="material-symbols-outlined text-sm">add</span>
+            New Session
+          </a>
+          <a href="settings.html" class="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[#434935] bg-[#1d2115] hover:border-[#bef443] transition-colors text-xs font-bold text-[#e1e4d2]">
+            <div class="w-7 h-7 rounded-full bg-[#7C5CFA] text-white flex items-center justify-center font-bold text-[11px]">AC</div>
+            <span class="hidden md:inline">Alex Chen</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main History Workspace Container -->
+      <div class="p-5 lg:p-6 max-w-6xl mx-auto w-full space-y-6">
+        <!-- Header Summary Bar & View Mode Switcher -->
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-[#e1e4d2]">Past Practice Sessions</h2>
+            <p class="text-xs text-[#c3c9af]">Review full report analytics, SWOT breakdowns, and chatbot history for every past interview.</p>
+          </div>
+
+          <!-- View Mode State Toggle Controls (Demonstrating Empty & Error States) -->
+          <div class="flex items-center gap-1.5 p-1 bg-[#1d2115] border border-[#434935] rounded-xl text-xs">
+            <button id="view-populated-btn" onclick="switchHistoryView('populated')" class="px-3 py-1.5 rounded-lg bg-[#bef443] text-[#141f00] font-bold transition-all">
+              Sessions (3)
+            </button>
+            <button id="view-empty-btn" onclick="switchHistoryView('empty')" class="px-3 py-1.5 rounded-lg text-[#c3c9af] hover:text-[#e1e4d2] font-semibold transition-all">
+              Empty State
+            </button>
+            <button id="view-error-btn" onclick="switchHistoryView('error')" class="px-3 py-1.5 rounded-lg text-[#c3c9af] hover:text-[#e1e4d2] font-semibold transition-all">
+              Network Error
+            </button>
+          </div>
+        </div>
+
+        <!-- Populated View: Sessions Table -->
+        <div id="populated-view" class="bg-[#1d2115] border border-[#434935] rounded-2xl overflow-hidden shadow-xl">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-[#282b1f] border-b border-[#434935] text-[10px] uppercase font-semibold text-[#c3c9af]">
+                <tr>
+                  <th class="px-5 py-3.5">Session Date</th>
+                  <th class="px-5 py-3.5">Target Role & Company</th>
+                  <th class="px-5 py-3.5 text-center">Score</th>
+                  <th class="px-5 py-3.5 text-center">Status</th>
+                  <th class="px-5 py-3.5 text-right">Report</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#434935]/40">
+                <!-- Session 1 -->
+                <tr class="hover:bg-[#282b1f]/50 transition-colors">
+                  <td class="px-5 py-4">
+                    <span class="font-bold text-[#e1e4d2] block">Oct 24, 2026</span>
+                    <span class="text-[11px] text-[#c3c9af]">10:30 AM</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-[#bef443]/10 text-[#bef443] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-base">code</span>
+                      </div>
+                      <div>
+                        <span class="font-bold text-[#e1e4d2] block">Full-Stack Developer</span>
+                        <span class="text-[11px] text-[#c3c9af]">Stripe Tier • Hard</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-[#bef443]/20 text-[#bef443] rounded-full text-[11px] font-bold border border-[#bef443]/30">92%</span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-[10px] font-bold">Completed</span>
+                  </td>
+                  <td class="px-5 py-4 text-right">
+                    <a href="report.html" class="btn btn-primary px-3 py-1 text-[11px]">
+                      View Report →
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Session 2 -->
+                <tr class="hover:bg-[#282b1f]/50 transition-colors">
+                  <td class="px-5 py-4">
+                    <span class="font-bold text-[#e1e4d2] block">Oct 21, 2026</span>
+                    <span class="text-[11px] text-[#c3c9af]">02:15 PM</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-[#7C5CFA]/20 text-[#B49CFF] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-base">dns</span>
+                      </div>
+                      <div>
+                        <span class="font-bold text-[#e1e4d2] block">Senior Backend Engineer</span>
+                        <span class="text-[11px] text-[#c3c9af]">Linear Tier • Medium</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-[#7C5CFA]/20 text-[#B49CFF] rounded-full text-[11px] font-bold border border-[#7C5CFA]/30">84%</span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-[10px] font-bold">Completed</span>
+                  </td>
+                  <td class="px-5 py-4 text-right">
+                    <a href="report.html" class="btn btn-ghost px-3 py-1 text-[11px]">
+                      View Report →
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Session 3 -->
+                <tr class="hover:bg-[#282b1f]/50 transition-colors">
+                  <td class="px-5 py-4">
+                    <span class="font-bold text-[#e1e4d2] block">Oct 18, 2026</span>
+                    <span class="text-[11px] text-[#c3c9af]">11:00 AM</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-[#bef443]/10 text-[#bef443] flex items-center justify-center shrink-0">
+                        <span class="material-symbols-outlined text-base">web</span>
+                      </div>
+                      <div>
+                        <span class="font-bold text-[#e1e4d2] block">Frontend Engineer</span>
+                        <span class="text-[11px] text-[#c3c9af]">Vercel Tier • Medium</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-[#bef443]/20 text-[#bef443] rounded-full text-[11px] font-bold border border-[#bef443]/30">88%</span>
+                  </td>
+                  <td class="px-5 py-4 text-center">
+                    <span class="px-2.5 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-[10px] font-bold">Completed</span>
+                  </td>
+                  <td class="px-5 py-4 text-right">
+                    <a href="report.html" class="btn btn-ghost px-3 py-1 text-[11px]">
+                      View Report →
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Variant 3: Empty History State View -->
+        <div id="empty-view" class="hidden">
+          <div class="error-state-card">
+            <div class="error-state-icon empty">
+              <span class="material-symbols-outlined text-4xl">history_toggle_off</span>
+            </div>
+            <h3 class="error-state-title">No Mock Interviews Completed Yet</h3>
+            <p class="error-state-desc">You haven't completed any practice sessions. Select your target role and resume to start your first mock interview.</p>
+            <a href="test-setup.html" class="btn btn-primary text-xs">
+              <span class="material-symbols-outlined text-sm">bolt</span>
+              Start Your First Mock Interview
+            </a>
+          </div>
+        </div>
+
+        <!-- Variant 1: Network Error State View -->
+        <div id="error-view" class="hidden">
+          <div class="error-state-card">
+            <div class="error-state-icon network">
+              <span class="material-symbols-outlined text-4xl">wifi_off</span>
+            </div>
+            <h3 class="error-state-title">Connection Lost</h3>
+            <p class="error-state-desc">We couldn't retrieve your interview history records. Please check your internet connection and try again.</p>
+            <button onclick="switchHistoryView('populated')" class="btn btn-primary text-xs">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              Retry Loading History
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-auto border-t border-[#434935]/40 bg-[#0c0f06] px-5 py-4 text-xs text-[#c3c9af]">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+          <div>© 2026 ResuMock. AI Interview Practice Platform.</div>
+          <div class="flex gap-5">
+            <a href="#" class="hover:text-[#bef443]">Privacy</a>
+            <a href="#" class="hover:text-[#bef443]">Terms</a>
+            <a href="settings.html" class="hover:text-[#bef443]">Settings</a>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-[#0c0f06]/95 backdrop-blur-lg border-t border-[#434935]/60 flex justify-around items-center px-4 z-40 text-xs">
+    <a href="dashboard.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">dashboard</span>
+      <span class="text-[10px] font-bold">Home</span>
+    </a>
+    <a href="resume-library.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">description</span>
+      <span class="text-[10px] font-bold">Resumes</span>
+    </a>
+    <a href="history.html" class="flex flex-col items-center text-[#bef443]">
+      <span class="material-symbols-outlined text-lg">history</span>
+      <span class="text-[10px] font-bold">History</span>
+    </a>
+    <a href="settings.html" class="flex flex-col items-center text-[#c3c9af] hover:text-[#e1e4d2]">
+      <span class="material-symbols-outlined text-lg">settings</span>
+      <span class="text-[10px] font-bold">Settings</span>
+    </a>
+  </nav>
+
+  <script>
+    function switchHistoryView(view) {
+      const populated = document.getElementById('populated-view');
+      const empty = document.getElementById('empty-view');
+      const error = document.getElementById('error-view');
+
+      const btnPopulated = document.getElementById('view-populated-btn');
+      const btnEmpty = document.getElementById('view-empty-btn');
+      const btnError = document.getElementById('view-error-btn');
+
+      populated.classList.add('hidden');
+      empty.classList.add('hidden');
+      error.classList.add('hidden');
+
+      btnPopulated.className = "px-3 py-1.5 rounded-lg text-[#c3c9af] hover:text-[#e1e4d2] font-semibold transition-all";
+      btnEmpty.className = "px-3 py-1.5 rounded-lg text-[#c3c9af] hover:text-[#e1e4d2] font-semibold transition-all";
+      btnError.className = "px-3 py-1.5 rounded-lg text-[#c3c9af] hover:text-[#e1e4d2] font-semibold transition-all";
+
+      if (view === 'empty') {
+        empty.classList.remove('hidden');
+        btnEmpty.className = "px-3 py-1.5 rounded-lg bg-[#bef443] text-[#141f00] font-bold transition-all";
+      } else if (view === 'error') {
+        error.classList.remove('hidden');
+        btnError.className = "px-3 py-1.5 rounded-lg bg-[#bef443] text-[#141f00] font-bold transition-all";
+      } else {
+        populated.classList.remove('hidden');
+        btnPopulated.className = "px-3 py-1.5 rounded-lg bg-[#bef443] text-[#141f00] font-bold transition-all";
+      }
+    }
+  </script>
+</body>
+</html>

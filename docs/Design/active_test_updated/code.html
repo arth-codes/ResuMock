@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ResuMock | Interview Test Environment</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            font-family: 'Hanken Grotesk', sans-serif;
+            background-color: #F3F0FB; /* Lavender-white background as requested */
+        }
+        .code-editor {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .purple-gradient-text {
+            background: linear-gradient(135deg, #4b1ec9 0%, #bcaeff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#1d2115",
+                    "surface-container-low": "#191d12",
+                    "secondary-fixed": "#e6deff",
+                    "on-tertiary-container": "#725f6c",
+                    "on-primary-fixed-variant": "#384e00",
+                    "tertiary": "#ffffff",
+                    "surface-tint": "#a3d724",
+                    "tertiary-fixed": "#f4dceb",
+                    "on-surface": "#e1e4d2",
+                    "secondary-container": "#4b1ec9",
+                    "secondary": "#cabeff",
+                    "background": "#11150a",
+                    "surface-container-lowest": "#0c0f06",
+                    "primary": "#ffffff",
+                    "on-surface-variant": "#c3c9af",
+                    "on-secondary-fixed-variant": "#491ac6",
+                    "surface-bright": "#373b2e",
+                    "primary-fixed": "#bef443",
+                    "primary-container": "#bef443",
+                    "surface-container-highest": "#33362a",
+                    "on-secondary-container": "#bcaeff",
+                    "error": "#ffb4ab",
+                    "tertiary-container": "#f4dceb",
+                    "tertiary-fixed-dim": "#d7c0cf",
+                    "on-secondary": "#320099",
+                    "on-tertiary": "#3b2c37",
+                    "on-error": "#690005",
+                    "surface": "#11150a",
+                    "on-secondary-fixed": "#1d0061",
+                    "primary-fixed-dim": "#a3d724",
+                    "surface-variant": "#33362a",
+                    "on-background": "#e1e4d2",
+                    "inverse-primary": "#4b6700",
+                    "surface-dim": "#11150a",
+                    "on-primary": "#253500",
+                    "secondary-fixed-dim": "#cabeff",
+                    "outline-variant": "#434935",
+                    "inverse-surface": "#e1e4d2",
+                    "on-tertiary-fixed-variant": "#53424e",
+                    "on-tertiary-fixed": "#251722",
+                    "error-container": "#93000a",
+                    "on-primary-fixed": "#141f00",
+                    "outline": "#8d937c",
+                    "surface-container-high": "#282b1f",
+                    "on-primary-container": "#506e00",
+                    "on-error-container": "#ffdad6",
+                    "inverse-on-surface": "#2e3225"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-lg": "32px",
+                    "container-max": "1280px",
+                    "gutter": "24px",
+                    "section-v-padding": "80px",
+                    "stack-sm": "8px",
+                    "stack-md": "16px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Hanken Grotesk"],
+                    "headline-lg-mobile": ["Hanken Grotesk"],
+                    "body-md": ["Hanken Grotesk"],
+                    "eyebrow": ["Hanken Grotesk"],
+                    "label-md": ["Hanken Grotesk"],
+                    "display": ["Hanken Grotesk"],
+                    "body-lg": ["Hanken Grotesk"],
+                    "headline-md": ["Hanken Grotesk"]
+            },
+            "fontSize": {
+                    "headline-lg": ["48px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "headline-lg-mobile": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "eyebrow": ["14px", {"lineHeight": "1.5", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "display": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "body-lg": ["20px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- 1. Slim Top Bar -->
+<header class="bg-surface border-b border-outline-variant sticky top-0 z-50 h-16 flex items-center px-6">
+<div class="flex items-center gap-6 w-full max-w-container-max mx-auto">
+<!-- Small Logo / Sidebar Toggle Mimic -->
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-primary-fixed flex items-center justify-center rounded-lg">
+<span class="material-symbols-outlined text-on-primary-fixed text-[20px]" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<span class="font-headline-md text-body-lg text-white font-black tracking-tight">ResuMock</span>
+</div>
+<div class="h-6 w-[1px] bg-outline-variant"></div>
+<!-- Progress Indicator -->
+<div class="flex-1 flex items-center gap-4">
+<span class="font-label-md text-on-surface-variant uppercase tracking-wider">Question 4 of 10</span>
+<div class="flex-1 h-1.5 bg-surface-container-highest rounded-full overflow-hidden max-w-xs hidden md:block">
+<div class="h-full bg-primary-fixed w-[40%]"></div>
+</div>
+</div>
+<!-- Timer -->
+<div class="flex items-center gap-2 bg-surface-container-high px-4 py-2 rounded-xl border border-outline-variant">
+<span class="material-symbols-outlined text-primary-fixed text-[18px]">timer</span>
+<span class="code-editor text-primary-fixed text-body-md font-medium">24:18</span>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col md:flex-row w-full max-w-container-max mx-auto p-gutter gap-gutter overflow-hidden">
+<!-- 2. Question Card (Left Panel) -->
+<section class="flex-1 flex flex-col gap-stack-md min-w-0">
+<div class="bg-white rounded-3xl p-8 shadow-[0_4px_24px_rgba(75,30,201,0.06)] border border-white h-full overflow-y-auto">
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center gap-2">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container text-label-md font-bold rounded-full uppercase tracking-tighter">DSA</span>
+<span class="px-3 py-1 bg-surface-container-highest text-on-surface text-label-md font-bold rounded-full uppercase tracking-tighter">Medium</span>
+</div>
+</div>
+<h1 class="font-headline-md text-headline-md text-background mb-4">Validate Binary Search Tree</h1>
+<div class="font-body-md text-on-surface-variant space-y-4">
+<p>Given the <code>root</code> of a binary tree, determine if it is a valid binary search tree (BST).</p>
+<p>A <strong>valid BST</strong> is defined as follows:</p>
+<ul class="list-disc pl-5 space-y-2">
+<li>The left subtree of a node contains only nodes with keys <strong>less than</strong> the node's key.</li>
+<li>The right subtree of a node contains only nodes with keys <strong>greater than</strong> the node's key.</li>
+<li>Both the left and right subtrees must also be binary search trees.</li>
+</ul>
+</div>
+<div class="mt-8 pt-8 border-t border-outline-variant/30">
+<h3 class="font-label-md text-on-surface-variant uppercase tracking-widest mb-4">Example 1:</h3>
+<div class="bg-[#F9F7FF] rounded-xl p-4 border border-outline-variant/20">
+<pre class="code-editor text-label-md text-background">Input: root = [2,1,3]<br/>Output: true</pre>
+</div>
+</div>
+<div class="mt-6">
+<div class="w-full h-48 rounded-2xl overflow-hidden" data-alt="A clean, minimalist technical diagram of a binary search tree in a lavender and white high-contrast style. The tree nodes are sleek circular containers with dark text on a neon lime background, connected by smooth dark lines. The overall aesthetic is professional, technical, and aligned with a premium modern UI design system." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCDZ2vCRLw1JzOrtI-ko9mr7wBjxcNwMerNTc6iktHlbLpTleJTltRRFK-Y1o0iv8fp31biqfLz9-206hpypHfxqWb8w1MbGDf2FOUBRpeqr7lPRrB57HfR5OlB-2Um7JRdyWd2CpAemf7j1h1jr18mmGWCDpIdDkjYynru0O9AZm_AYBRPfQ9s6URxkzH2YllSJ5Prk1e-Lz96d8PhblWVkA6cP47hzabcaMQcqYlETh_4bWc2VHRnjKn9VJ5zhvA27f63Zq2FwLXQ')"></div>
+</div>
+</div>
+</section>
+<!-- 3. Answer Area (Right Panel) -->
+<section class="flex-1 flex flex-col gap-stack-md min-w-0">
+<div class="bg-surface-container-lowest rounded-3xl flex flex-col h-full border border-outline-variant overflow-hidden">
+<!-- Editor Toolbar -->
+<div class="h-14 border-b border-outline-variant flex items-center justify-between px-6 bg-surface-container">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">data_object</span>
+<span class="font-label-md text-on-surface-variant">Solution.py</span>
+</div>
+<div class="relative ml-2"><select class="bg-surface-container-high text-on-surface-variant text-label-md border border-outline-variant rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-primary-fixed appearance-none pr-8 cursor-pointer"><option selected="">Python</option><option>Java</option><option>C++</option></select><span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-[16px] pointer-events-none">expand_more</span></div></div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-2 px-3 py-1.5 hover:bg-surface-container-high rounded-lg text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</div>
+<!-- Code Input Mimic -->
+<div class="flex-1 p-6 code-editor text-body-md relative overflow-hidden bg-background">
+<div class="flex">
+<div class="w-12 text-outline text-right pr-4 select-none opacity-40">
+                            1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10<br/>11
+                        </div>
+<div class="flex-1">
+<span class="text-secondary">class</span> <span class="text-tertiary-fixed">Solution</span>:<br/>
+                                <span class="text-secondary">def</span> <span class="text-primary-fixed">isValidBST</span>(self, root: Optional[TreeNode]) -&gt; bool:<br/>
+                                    <span class="text-on-surface-variant"># TODO: Implement validation logic</span><br/>
+                                    <span class="text-secondary">def</span> <span class="text-primary-fixed">validate</span>(node, low, high):<br/>
+                                        <span class="text-secondary">if not</span> node: <span class="text-secondary">return True</span><br/>
+                                        <span class="text-secondary">if not</span> (low &lt; node.val &lt; high): <span class="text-secondary">return False</span><br/>
+                                        <br/>
+                                        <span class="text-secondary">return</span> (validate(node.left, low, node.val) <span class="text-secondary">and</span><br/>
+                                                validate(node.right, node.val, high))<br/>
+                                    <br/>
+                                    <span class="text-secondary">return</span> validate(root, <span class="text-primary-fixed">float</span>(<span class="text-tertiary-fixed">'-inf'</span>), <span class="text-primary-fixed">float</span>(<span class="text-tertiary-fixed">'inf'</span>))
+                        </div>
+</div>
+</div>
+<!-- Run Controls -->
+<div class="p-4 bg-surface-container flex justify-end">
+<button class="flex items-center gap-2 px-6 py-2.5 bg-surface-container-high border border-outline-variant text-on-surface font-label-md rounded-xl hover:bg-surface-bright transition-all active:scale-95 group">
+<span class="material-symbols-outlined text-primary-fixed group-hover:rotate-12 transition-transform">play_arrow</span>
+                        Run code
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<!-- 4. Bottom Bar -->
+<footer class="bg-surface border-t border-outline-variant py-6 px-gutter">
+<div class="max-w-container-max mx-auto flex items-center justify-between">
+<button class="flex items-center gap-2 px-8 py-3 border border-outline-variant text-on-surface font-label-md rounded-full hover:bg-surface-container-high transition-all active:scale-95">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+                Previous
+            </button>
+<div class="hidden sm:flex items-center gap-2">
+<!-- Question dots -->
+<div class="w-2.5 h-2.5 rounded-full bg-primary-fixed"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-primary-fixed"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-primary-fixed"></div>
+<div class="w-5 h-2.5 rounded-full bg-primary-fixed"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-surface-container-highest"></div>
+</div>
+<button class="flex items-center gap-2 px-10 py-3 bg-primary-fixed text-on-primary-fixed font-bold rounded-full hover:shadow-[0_8px_20px_rgba(200,255,77,0.3)] hover:-translate-y-0.5 transition-all active:scale-95">
+                Next
+                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">arrow_forward</span>
+</button>
+</div>
+</footer>
+<!-- Subtle Background Atmosphere (No Glassmorphism) -->
+<div class="fixed inset-0 pointer-events-none z-[-1] overflow-hidden opacity-40">
+<!-- Floating shapes with the requested colors -->
+<div class="absolute top-[10%] right-[-5%] w-96 h-96 bg-secondary-container/10 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-[5%] left-[5%] w-64 h-64 bg-primary-fixed/5 rounded-full blur-[80px]"></div>
+</div>
+<script>
+        // Micro-interaction for timer
+        let timeLeft = 24 * 60 + 18;
+        const timerElement = document.querySelector('.code-editor.text-primary-fixed');
+        
+        setInterval(() => {
+            if (timeLeft > 0) {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                timerElement.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+
+        // Simple mock for "Run Code"
+        document.querySelector('button.group').addEventListener('click', function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Running...';
+            btn.classList.add('opacity-80');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-80');
+                alert("Tests passed: 3/3");
+            }, 1500);
+        });
+    </script>
+</body></html>
