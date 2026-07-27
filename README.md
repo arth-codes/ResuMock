@@ -12,7 +12,7 @@ Generic interview prep platforms ask the same static question bank to every user
 
 🚧 **In active development.** Currently on the frontend build:
 - ✅ Stage 1 — Static HTML/CSS pages (all 9 screens designed and approved)
-- 🔄 Stage 2 — React + TypeScript + Vite + Tailwind conversion (in progress)
+- ✅ Stage 2 — React + TypeScript + Vite + Tailwind conversion (in progress)
 - ⬜ Stage 3 — Backend (Express, MongoDB, AI integration, Judge0)
 - ⬜ Stage 4 — Integration, security pass, deployment
 
