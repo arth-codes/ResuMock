@@ -34,7 +34,7 @@ export default function ProcessingPage() {
 
         if (next >= 100) {
           clearInterval(intervalRef.current!);
-          setTimeout(() => navigate('/report'), 800);
+          setTimeout(() => navigate('/report/session_001'), 800);
         }
         return next;
       });
@@ -120,8 +120,8 @@ export default function ProcessingPage() {
 
         {/* Fallback link */}
         <div className="pt-2">
-          <Link to="/report" className="text-xs text-[var(--color-primary)] hover:underline font-semibold flex items-center justify-center gap-1">
-            Skip animation & view report directly →
+          <Link to="/report/session_001" className="text-xs text-[var(--color-primary)] hover:underline font-semibold flex items-center justify-center gap-1">
+            View report directly →
           </Link>
         </div>
       </main>

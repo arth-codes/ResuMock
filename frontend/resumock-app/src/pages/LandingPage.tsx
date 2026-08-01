@@ -49,7 +49,7 @@ export default function LandingPage() {
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const pos = gl.getAttribLocation(prog, 'a_position');
     gl.enableVertexAttribArray(pos);
     gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
@@ -83,7 +83,6 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-[var(--color-on-surface-variant)]">
             <a href="#features" className="hover:text-[var(--color-primary)] transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-[var(--color-primary)] transition-colors">How it Works</a>
             <a href="#preview" className="hover:text-[var(--color-primary)] transition-colors">Preview</a>
           </div>
         </div>
@@ -131,11 +130,10 @@ export default function LandingPage() {
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${
-                      activeTab === tab
-                        ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-                        : 'border-transparent text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
-                    }`}
+                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === tab
+                      ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                      : 'border-transparent text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
+                      }`}
                   >
                     {tab === 'login' ? 'Log in' : 'Sign up'}
                   </button>
@@ -157,7 +155,7 @@ export default function LandingPage() {
                   <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Email Address</label>
                   <input
                     type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                    placeholder="alex@example.com"
+                    placeholder="Enter your Email address"
                     className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
                   />
                 </div>
@@ -167,7 +165,7 @@ export default function LandingPage() {
                     required
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="Enter your Password"
                     inputClassName="px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
                   />
                 </div>

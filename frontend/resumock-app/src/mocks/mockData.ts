@@ -263,55 +263,145 @@ export const mockQuestions: Question[] = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Report for session_001
+// Reports (One for each mock session)
 // ─────────────────────────────────────────────────────────────────────────────
-export const mockReport: Report = {
-  _id: 'report_001',
-  sessionId: 'session_001',
-  overallScore: 88,
-  performanceRating: 'Strong Hire',
-  summaryText: 'Excellent technical depth in DSA algorithmic logic (3/3 test cases passed) and clean state architecture. Minor opportunity to sharpen edge case handling during serverless state synchronization discussions.',
-  swotSummary: {
-    strengths: [
-      'Optimal O(N) time complexity solution for BST validation algorithm.',
-      'Clear architectural explanation of Redis Pub/Sub message distribution.',
+export const mockReports: Report[] = [
+  {
+    _id: 'report_001',
+    sessionId: 'session_001',
+    overallScore: 92,
+    performanceRating: 'Strong Hire',
+    summaryText: 'Excellent technical depth in DSA algorithmic logic (3/3 test cases passed) and clean state architecture. Minor opportunity to sharpen edge case handling during serverless state synchronization discussions.',
+    swotSummary: {
+      strengths: [
+        'Optimal O(N) time complexity solution for BST validation algorithm.',
+        'Clear architectural explanation of Redis Pub/Sub message distribution.',
+      ],
+      weaknesses: [
+        'Initial hesitation when describing conflict resolution in CRDTs.',
+        'Could provide more specific metric numbers for past team achievements.',
+      ],
+      opportunities: [
+        'Practice STAR behavioral structure for executive leadership questions.',
+        'Highlight database sharding tradeoffs upfront during system design.',
+      ],
+      threats: [
+        'Long pause (>6s) before addressing distributed consensus question.',
+      ],
+    },
+    perQuestionBreakdown: [
+      {
+        questionId: 'q_002',
+        phase: 'dsa',
+        questionTitle: 'Validate Binary Search Tree',
+        score: 100,
+        feedback: 'Optimal recursive solution using bounds validation. Python code was clean, well-formatted, and handled empty/single-node edge cases correctly.',
+        timeSpentSeconds: 760,
+        testCasesPassed: '3/3',
+        badgeVariant: 'dsa',
+      },
+      {
+        questionId: 'q_004',
+        phase: 'project',
+        questionTitle: 'WebSocket Distributed Message Bus',
+        score: 85,
+        feedback: 'Good understanding of pub/sub Redis patterns. Consider mentioning Kafka or AWS SQS for persistent log retention during broker crashes.',
+        timeSpentSeconds: 1090,
+        badgeVariant: 'project',
+      },
     ],
-    weaknesses: [
-      'Initial hesitation when describing conflict resolution in CRDTs.',
-      'Could provide more specific metric numbers for past team achievements.',
-    ],
-    opportunities: [
-      'Practice STAR behavioral structure for executive leadership questions.',
-      'Highlight database sharding tradeoffs upfront during system design.',
-    ],
-    threats: [
-      'Long pause (>6s) before addressing distributed consensus question.',
-    ],
+    integrityFlags: [],
+    generatedAt: '2026-10-24T11:20:00Z',
   },
-  perQuestionBreakdown: [
-    {
-      questionId: 'q_002',
-      phase: 'dsa',
-      questionTitle: 'Validate Binary Search Tree',
-      score: 100,
-      feedback: 'Optimal recursive solution using bounds validation. Python code was clean, well-formatted, and handled empty/single-node edge cases correctly.',
-      timeSpentSeconds: 760,
-      testCasesPassed: '3/3',
-      badgeVariant: 'dsa',
+  {
+    _id: 'report_002',
+    sessionId: 'session_002',
+    overallScore: 84,
+    performanceRating: 'Hire',
+    summaryText: 'Solid system design fundamentals. DSA execution was slightly slow but reached the correct logic eventually.',
+    swotSummary: {
+      strengths: [
+        'Strong database design principles.',
+        'Excellent communication during system design phase.',
+      ],
+      weaknesses: [
+        'Algorithm execution speed was below average.',
+      ],
+      opportunities: [
+        'Review dynamic programming patterns to improve speed.',
+      ],
+      threats: [
+        'None identified.',
+      ],
     },
-    {
-      questionId: 'q_004',
-      phase: 'project',
-      questionTitle: 'WebSocket Distributed Message Bus',
-      score: 85,
-      feedback: 'Good understanding of pub/sub Redis patterns. Consider mentioning Kafka or AWS SQS for persistent log retention during broker crashes.',
-      timeSpentSeconds: 1090,
-      badgeVariant: 'project',
+    perQuestionBreakdown: [
+      {
+        questionId: 'q_005',
+        phase: 'project',
+        questionTitle: 'Database Sharding Strategy',
+        score: 90,
+        feedback: 'Great explanation of consistent hashing.',
+        timeSpentSeconds: 900,
+        badgeVariant: 'project',
+      },
+      {
+        questionId: 'q_001',
+        phase: 'dsa',
+        questionTitle: 'Two Sum Algorithm',
+        score: 78,
+        feedback: 'Correct brute force solution initially, took some prompting to arrive at the hash map approach.',
+        timeSpentSeconds: 1200,
+        testCasesPassed: '3/3',
+        badgeVariant: 'dsa',
+      },
+    ],
+    integrityFlags: [],
+    generatedAt: '2026-10-21T15:05:00Z',
+  },
+  {
+    _id: 'report_003',
+    sessionId: 'session_003',
+    overallScore: 88,
+    performanceRating: 'Hire',
+    summaryText: 'Great frontend knowledge and behavioral answers. Need to brush up on specific framework internals.',
+    swotSummary: {
+      strengths: [
+        'Clear behavioral answers using the STAR method.',
+      ],
+      weaknesses: [
+        'Struggled slightly with framework-specific rendering questions.',
+      ],
+      opportunities: [
+        'Deep dive into React concurrent features.',
+      ],
+      threats: [
+        'None identified.',
+      ],
     },
-  ],
-  integrityFlags: [],
-  generatedAt: '2026-10-24T11:20:00Z',
-};
+    perQuestionBreakdown: [
+      {
+        questionId: 'q_007',
+        phase: 'culture-fit',
+        questionTitle: 'Conflict Resolution & Team Leadership',
+        score: 95,
+        feedback: 'Excellent use of STAR method to articulate a complex conflict.',
+        timeSpentSeconds: 600,
+        badgeVariant: 'culture',
+      },
+      {
+        questionId: 'q_006',
+        phase: 'project',
+        questionTitle: 'Conflict-Free Replicated Data (CRDTs)',
+        score: 82,
+        feedback: 'Good high-level understanding but missed some nuance on state-based CRDTs.',
+        timeSpentSeconds: 1100,
+        badgeVariant: 'project',
+      },
+    ],
+    integrityFlags: [],
+    generatedAt: '2026-10-18T11:50:00Z',
+  }
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bookmarks

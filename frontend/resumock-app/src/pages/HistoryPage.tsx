@@ -180,7 +180,7 @@ export default function HistoryPage() {
                         </td>
                         <td className="px-5 py-4 text-right">
                           <Link
-                            to={`/report?sessionId=${session._id}`}
+                            to={`/report/${session._id}`}
                             className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-3 py-1 text-[11px] bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
                           >
                             View Report →

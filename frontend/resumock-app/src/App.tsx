@@ -21,7 +21,7 @@ export default function App() {
         <Route path="/test-setup" element={<TestSetupPage />} />
         <Route path="/test-screen" element={<TestScreenPage />} />
         <Route path="/processing" element={<ProcessingPage />} />
-        <Route path="/report" element={<ReportPage />} />
+        <Route path="/report/:sessionId" element={<ReportPage />} />
         <Route path="/history" element={<HistoryPage />} />
         <Route path="/settings" element={<SettingsPage />} />
 

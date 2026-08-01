@@ -81,11 +81,10 @@ export default function TestSetupPage() {
                   <div
                     key={resume._id}
                     onClick={() => setSelectedResumeId(resume._id)}
-                    className={`p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${
-                      isSelected
-                        ? 'border-2 border-[var(--color-primary)] bg-[var(--color-surface-high)]'
-                        : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40'
-                    }`}
+                    className={`p-3.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${isSelected
+                      ? 'border-2 border-[var(--color-primary)] bg-[var(--color-surface-high)]'
+                      : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface)] hover:border-[var(--color-primary)]/40'
+                      }`}
                   >
                     <div className="flex items-center gap-3 truncate">
                       <span className={`material-symbols-outlined ${isSelected ? 'text-[var(--color-primary)]' : 'text-[var(--color-secondary)]'}`}>description</span>
@@ -121,11 +120,10 @@ export default function TestSetupPage() {
                   key={role}
                   type="button"
                   onClick={() => setSelectedRole(role)}
-                  className={`px-3.5 py-2 rounded-full font-semibold text-xs transition-all ${
-                    selectedRole === role
-                      ? 'border border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold'
-                      : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface-high)] text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
-                  }`}
+                  className={`px-3.5 py-2 rounded-full font-semibold text-xs transition-all ${selectedRole === role
+                    ? 'border border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)] font-bold'
+                    : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface-high)] text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
+                    }`}
                 >
                   {role}
                 </button>
@@ -146,7 +144,7 @@ export default function TestSetupPage() {
                   type="text"
                   value={targetCompany}
                   onChange={e => setTargetCompany(e.target.value)}
-                  placeholder="e.g. Stripe, Linear, Google, or Vercel..."
+                  placeholder="e.g. Stripe, Google , Microsoft , Netflix..."
                   className="w-full px-4 py-2.5 bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] rounded-xl text-xs text-[var(--color-on-surface)] focus:border-[var(--color-primary)] outline-none transition-colors placeholder:text-[var(--color-on-surface-variant)]"
                 />
               </div>
@@ -157,11 +155,10 @@ export default function TestSetupPage() {
                     <div
                       key={opt.value}
                       onClick={() => setSelectedDifficulty(opt.value)}
-                      className={`p-3 rounded-xl text-center cursor-pointer transition-all ${
-                        selectedDifficulty === opt.value
-                          ? 'border-2 border-[var(--color-primary)] bg-[var(--color-surface-high)] shadow-md shadow-[var(--color-primary)]/5'
-                          : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface-high)] hover:border-[var(--color-primary)]/40'
-                      }`}
+                      className={`p-3 rounded-xl text-center cursor-pointer transition-all ${selectedDifficulty === opt.value
+                        ? 'border-2 border-[var(--color-primary)] bg-[var(--color-surface-high)] shadow-md shadow-[var(--color-primary)]/5'
+                        : 'border border-[var(--color-outline-variant)] bg-[var(--color-surface-high)] hover:border-[var(--color-primary)]/40'
+                        }`}
                     >
                       <span className="block text-xs font-bold" style={{ color: opt.color }}>{opt.label}</span>
                       <span className="text-[10px] text-[var(--color-on-surface-variant)]">{opt.sublabel}</span>

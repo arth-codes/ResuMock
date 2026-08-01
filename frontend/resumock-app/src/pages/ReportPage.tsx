@@ -1,7 +1,7 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { AiCoach } from '../components/ChatWidget';
-import { mockReport, mockChatInitial, mockSessions, mockUser } from '../mocks/mockData';
+import { mockReports, mockChatInitial, mockSessions, mockUser } from '../mocks/mockData';
 
 
 
@@ -41,10 +41,10 @@ const sidebarContent = (
 );
 
 export default function ReportPage() {
-  const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get('sessionId') || 'session_001';
-  const session = mockSessions.find(s => s._id === sessionId);
-  const r = mockReport;
+  const { sessionId } = useParams<{ sessionId: string }>();
+  const activeSessionId = sessionId || 'session_001';
+  const session = mockSessions.find(s => s._id === activeSessionId);
+  const r = mockReports.find(report => report.sessionId === activeSessionId) || mockReports[0];
   const sessionLabel = session ? `${session.role} (${session.targetCompany} Tier)` : 'Full-Stack Developer (Stripe Tier)';
 
   return (

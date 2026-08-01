@@ -243,7 +243,7 @@ export default function DashboardPage() {
               </div>
               <div className="space-y-2">
                 {mockBookmarks.map(bm => (
-                  <Link key={bm._id} to="/report" className="block p-2.5 rounded-xl bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] hover:border-[var(--color-primary)]/40 transition-colors">
+                  <Link key={bm._id} to="/report/session_001" className="block p-2.5 rounded-xl bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] hover:border-[var(--color-primary)]/40 transition-colors">
                     <span className={`text-[10px] font-bold block ${bm.phase === 'dsa' ? 'text-[#60a5fa]' : 'text-[#f472b6]'}`}>
                       {bm.phase === 'dsa' ? 'DSA' : 'System Design'} • {bm.difficulty}
                     </span>
