@@ -3,7 +3,12 @@ const helmet = require('helmet');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const dotenv = require('dotenv');
+const cookieParser = require('cookie-parser');
 const errorHandler = require('./middleware/errorHandler');
+const authRoutes = require('./routes/auth');
+const resumeRoutes = require('./routes/resume');
+const interviewRoutes = require('./routes/interview');
+const sessionRoutes = require('./routes/session');
 
 dotenv.config();
 
@@ -14,6 +19,15 @@ app.use(helmet());
 app.use(cors({ origin: process.env.FRONTEND_URL || '*', credentials: true }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 app.use(express.json());
+app.use(cookieParser());
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/resume', resumeRoutes);
+app.use('/api/interview', interviewRoutes);
+app.use('/api/sessions', sessionRoutes);
+
+
 
 // Test route
 app.get('/api/health', (req, res) => {
@@ -24,3 +38,4 @@ app.get('/api/health', (req, res) => {
 app.use(errorHandler);
 
 module.exports = app;
+

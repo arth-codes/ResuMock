@@ -5,6 +5,7 @@ const resumeSchema = new Schema({
   userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   fileName: { type: String, required: true },
   cloudinaryUrl: { type: String, required: true },
+  cloudinaryPublicId: { type: String },
   parsedData: { type: Object },
   uploadedAt: { type: Date, default: Date.now },
 });

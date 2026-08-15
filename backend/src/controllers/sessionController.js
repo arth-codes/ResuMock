@@ -1,0 +1,104 @@
+const InterviewSession = require('../models/interview_session');
+const Answer = require('../models/answer');
+const { executeCode } = require('../services/judge0Service');
+
+// Terminal statuses — once reached, the session is immutable.
+const TERMINAL = ['submitted', 'expired'];
+
+/** GET /api/sessions/:id — fetch session + answers (pre-loaded by requireOwnership) */
+exports.getSession = async (req, res, next) => {
+  try {
+    const answers = await Answer.find({ sessionId: req.resource._id });
+    return res.json({ session: req.resource, answers });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** PUT /api/sessions/:id/save — auto-save one or more answers while test is live */
+exports.saveAnswers = async (req, res, next) => {
+  try {
+    const session = req.resource;
+
+    // Prevent writes once the session has ended — no silent data loss.
+    if (TERMINAL.includes(session.status)) {
+      return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
+    }
+
+    const { answers } = req.body; // [{ questionId, submittedText }]
+    if (!Array.isArray(answers) || answers.length === 0) {
+      return res.status(400).json({ code: 'validation_error', message: '`answers` array is required' });
+    }
+
+    // Upsert each answer by questionId — idempotent so retries are safe.
+    const ops = answers.map(({ questionId, submittedText }) => ({
+      updateOne: {
+        filter: { questionId, sessionId: session._id },
+        update: { $set: { submittedText } },
+        upsert: true,
+      },
+    }));
+
+    await Answer.bulkWrite(ops);
+    await InterviewSession.findByIdAndUpdate(session._id, { lastSavedAt: new Date() });
+
+    return res.json({ message: 'Saved' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** POST /api/sessions/:id/execute — run code via Judge0, store result, return output */
+exports.executeAnswer = async (req, res, next) => {
+  try {
+    const session = req.resource;
+
+    // Execution is still allowed on an active session but blocked post-submission.
+    if (TERMINAL.includes(session.status)) {
+      return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
+    }
+
+    const { questionId, languageId, sourceCode, stdin } = req.body;
+    if (!questionId || !languageId || !sourceCode) {
+      return res.status(400).json({ code: 'validation_error', message: 'questionId, languageId, and sourceCode are required' });
+    }
+
+    const result = await executeCode(Number(languageId), sourceCode, stdin);
+
+    // Persist the latest execution result alongside the answer draft.
+    await Answer.findOneAndUpdate(
+      { questionId, sessionId: session._id },
+      { $set: { submittedText: sourceCode, judge0Result: result } },
+      { upsert: true }
+    );
+
+    return res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** POST /api/sessions/:id/submit — finalise the test; blocks all future edits */
+exports.submitSession = async (req, res, next) => {
+  try {
+    const session = req.resource;
+
+    // Idempotent guard: re-submitting an already-closed session is a client error.
+    if (TERMINAL.includes(session.status)) {
+      return res.status(409).json({ code: 'already_submitted', message: 'Session has already ended' });
+    }
+
+    const submittedAt = new Date();
+    const totalTimeSeconds = Math.round((submittedAt - session.startedAt) / 1000);
+
+    await InterviewSession.findByIdAndUpdate(session._id, {
+      status: 'submitted',
+      submittedAt,
+      totalTimeSeconds,
+    });
+
+    return res.json({ message: 'Submitted', submittedAt, totalTimeSeconds });
+  } catch (err) {
+    next(err);
+  }
+};

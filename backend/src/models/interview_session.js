@@ -7,10 +7,13 @@ const interviewSessionSchema = new Schema({
   role: { type: String, required: true },
   targetCompany: { type: String },
   difficulty: { type: String, enum: ['easy', 'medium', 'hard'] },
-  status: { type: String, enum: ['in-progress', 'completed'], default: 'in-progress' },
+  // 'active' is the live test state; 'submitted'/'expired' are terminal — no further edits allowed
+  status: { type: String, enum: ['in-progress', 'completed', 'active', 'submitted', 'expired'], default: 'in-progress' },
   startedAt: { type: Date },
   submittedAt: { type: Date },
   totalTimeSeconds: { type: Number },
+  durationMinutes: { type: Number },
+  lastSavedAt: { type: Date },
 });
 
 module.exports = mongoose.model('InterviewSession', interviewSessionSchema);
