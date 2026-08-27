@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { PasswordInput } from '../components/PasswordInput';
+import { login, signup, forgotPassword } from '../lib/api';
 
 
 type AuthTab = 'login' | 'signup';
@@ -67,9 +68,42 @@ export default function LandingPage() {
     return () => { window.removeEventListener('resize', syncSize); cancelAnimationFrame(raf); };
   }, []);
 
-  function handleSubmit(e: React.FormEvent) {
+  const [error, setError] = useState('');
+  const [showForgot, setShowForgot] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotSuccess, setForgotSuccess] = useState('');
+  const [forgotError, setForgotError] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
+
+  async function handleForgotSubmit(e: React.FormEvent) {
     e.preventDefault();
-    navigate('/dashboard');
+    setForgotError('');
+    setForgotSuccess('');
+    setForgotLoading(true);
+    try {
+      const res = await forgotPassword(forgotEmail);
+      setForgotSuccess(res.message || 'Reset link has been sent!');
+      setForgotEmail('');
+    } catch (err: any) {
+      setForgotError(err.message || 'Failed to send reset link.');
+    } finally {
+      setForgotLoading(false);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    try {
+      if (activeTab === 'login') {
+        await login(email, password);
+      } else {
+        await signup(email, password, name);
+      }
+      navigate('/dashboard');
+    } catch (err: any) {
+      setError(err.message || 'Authentication failed');
+    }
   }
 
   return (
@@ -124,70 +158,124 @@ export default function LandingPage() {
               id="auth-card"
               className="w-full max-w-md bg-[var(--color-surface-high)]/90 border border-[var(--color-outline-variant)] rounded-3xl p-8 shadow-2xl backdrop-blur-xl transition-all"
             >
-              {/* Auth Tabs */}
-              <div className="flex border-b border-[var(--color-outline-variant)] mb-6">
-                {(['login', 'signup'] as const).map(tab => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === tab
-                      ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-                      : 'border-transparent text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
-                      }`}
-                  >
-                    {tab === 'login' ? 'Log in' : 'Sign up'}
-                  </button>
-                ))}
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {activeTab === 'signup' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Full Name</label>
-                    <input
-                      type="text" value={name} onChange={e => setName(e.target.value)}
-                      placeholder="Alex Chen"
-                      className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
-                    />
-                  </div>
-                )}
+              {showForgot ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Email Address</label>
-                  <input
-                    type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                    placeholder="Enter your Email address"
-                    className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Password</label>
-                  <PasswordInput
-                    required
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    placeholder="Enter your Password"
-                    inputClassName="px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 py-3.5 text-sm bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
-                >
-                  {activeTab === 'login' ? 'Enter ResuMock' : 'Create Account'}
-                </button>
+                  <div className="flex items-center gap-2 mb-6">
+                    <button
+                      onClick={() => { setShowForgot(false); setForgotError(''); setForgotSuccess(''); }}
+                      className="p-1.5 rounded-full hover:bg-[var(--color-surface-container)] text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)] transition-colors bg-transparent border-none outline-none cursor-pointer"
+                      type="button"
+                    >
+                      <span className="material-symbols-outlined text-sm flex items-center">arrow_back</span>
+                    </button>
+                    <h3 className="text-sm font-bold text-[var(--color-on-surface)]">Forgot Password</h3>
+                  </div>
 
-                <div className="text-center pt-2 space-y-2">
-                  <div>
-                    <a href="#" className="text-xs text-[var(--color-primary)] hover:underline">Forgot your password?</a>
-                  </div>
-                  <div className="pt-2 border-t border-[var(--color-outline-variant)]/40">
-                    <Link to="/dashboard" className="text-xs font-semibold text-[var(--color-on-surface-variant)] hover:text-[var(--color-primary)] transition-colors flex items-center justify-center gap-1">
-                      <span>Skip login (dev preview)</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                    </Link>
-                  </div>
+                  <form onSubmit={handleForgotSubmit} className="space-y-5">
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Email Address</label>
+                      <input
+                        type="email"
+                        required
+                        value={forgotEmail}
+                        onChange={e => setForgotEmail(e.target.value)}
+                        placeholder="Enter your registered email"
+                        className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
+                      />
+                    </div>
+
+                    {forgotError && (
+                      <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl text-xs font-semibold">
+                        {forgotError}
+                      </div>
+                    )}
+
+                    {forgotSuccess && (
+                      <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl text-xs font-semibold">
+                        {forgotSuccess}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={forgotLoading}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 py-3.5 text-sm bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+                    >
+                      {forgotLoading ? 'Sending…' : 'Send Reset Link'}
+                    </button>
+                  </form>
                 </div>
-              </form>
+              ) : (
+                <>
+                  {/* Auth Tabs */}
+                  <div className="flex border-b border-[var(--color-outline-variant)] mb-6">
+                    {(['login', 'signup'] as const).map(tab => (
+                      <button
+                        key={tab}
+                        onClick={() => setActiveTab(tab)}
+                        className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all ${activeTab === tab
+                          ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
+                          : 'border-transparent text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'
+                          }`}
+                      >
+                        {tab === 'login' ? 'Log in' : 'Sign up'}
+                      </button>
+                    ))}
+                  </div>
+
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    {activeTab === 'signup' && (
+                      <div>
+                        <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Full Name</label>
+                        <input
+                          type="text" value={name} onChange={e => setName(e.target.value)}
+                          placeholder="Alex Chen"
+                          className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Email Address</label>
+                      <input
+                        type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                        placeholder="Enter your Email address"
+                        className="w-full px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--color-on-surface-variant)] mb-1.5">Password</label>
+                      <PasswordInput
+                        required
+                        value={password}
+                        onChange={e => setPassword(e.target.value)}
+                        placeholder="Enter your Password"
+                        inputClassName="px-4 py-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-[var(--color-on-surface)] text-sm focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] outline-none transition-colors"
+                      />
+                    </div>
+                    {error && (
+                      <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl text-xs font-semibold">
+                        {error}
+                      </div>
+                    )}
+                    <button
+                      type="submit"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 py-3.5 text-sm bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
+                    >
+                      {activeTab === 'login' ? 'Enter ResuMock' : 'Create Account'}
+                    </button>
+
+                    <div className="text-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowForgot(true)}
+                        className="text-xs text-[var(--color-primary)] hover:underline cursor-pointer bg-transparent border-none outline-none"
+                      >
+                        Forgot your password?
+                      </button>
+                    </div>
+                  </form>
+                </>
+              )}
             </div>
           </div>
         </div>

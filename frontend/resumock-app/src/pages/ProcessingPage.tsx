@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { mockUser } from '../mocks/mockData';
-
+import { getCachedUser, submitInterview, getActiveSubmitPromise, clearActiveSubmitPromise } from '../lib/api';
+import { ErrorState } from '../components/ErrorState';
 
 const SUBTEXTS = [
   'Reviewing your DSA answers with Judge0 execution engine...',
@@ -16,9 +16,46 @@ export default function ProcessingPage() {
   const [progress, setProgress] = useState(0);
   const [subtextIdx, setSubtextIdx] = useState(0);
   const [streams, setStreams] = useState<StreamStatus[]>(['running', 'running', 'running']);
+  const [submitDone, setSubmitDone] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  
   const navigate = useNavigate();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sessionUser = getCachedUser();
+  const sessionId = sessionStorage.getItem('currentSessionId');
 
+  function startSubmission() {
+    setSubmitError('');
+    setSubmitDone(false);
+
+    let promise = getActiveSubmitPromise();
+    if (!promise && sessionId) {
+      promise = submitInterview(sessionId);
+    }
+
+    if (promise) {
+      promise
+        .then(() => {
+          setSubmitDone(true);
+          clearActiveSubmitPromise();
+        })
+        .catch((err: any) => {
+          setSubmitError(err.message || 'AI grading failed.');
+          clearActiveSubmitPromise();
+        });
+    }
+  }
+
+  // 1. Submit session to backend on mount
+  useEffect(() => {
+    if (!sessionId) {
+      navigate('/dashboard');
+      return;
+    }
+    startSubmission();
+  }, [sessionId, navigate]);
+
+  // 2. Animate progress bar (takes ~10 seconds)
   useEffect(() => {
     intervalRef.current = setInterval(() => {
       setProgress(prev => {
@@ -34,19 +71,61 @@ export default function ProcessingPage() {
 
         if (next >= 100) {
           clearInterval(intervalRef.current!);
-          setTimeout(() => navigate('/report/session_001'), 800);
         }
         return next;
       });
-    }, 175);
-    return () => clearInterval(intervalRef.current!);
-  }, [navigate]);
+    }, 100);
+
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, []);
+
+  // 3. Navigate once progress hits 100% AND submit is done
+  useEffect(() => {
+    if (progress >= 100 && submitDone && sessionId) {
+      // Clear current session so we don't resume it by accident
+      sessionStorage.removeItem('currentSessionId');
+      navigate(`/report/${sessionId}`);
+    }
+  }, [progress, submitDone, sessionId, navigate]);
+
+  function handleRetry() {
+    if (sessionId) {
+      setSubmitError('');
+      setSubmitDone(false);
+      submitInterview(sessionId)
+        .then(() => {
+          setSubmitDone(true);
+          clearActiveSubmitPromise();
+        })
+        .catch((err: any) => {
+          setSubmitError(err.message || 'AI grading failed.');
+          clearActiveSubmitPromise();
+        });
+    }
+  }
 
   const streamConfigs = [
     { label: 'DSA Stream', color: '#60a5fa', desc: 'Code Logic & Complexity' },
     { label: 'System Design', color: '#f472b6', desc: 'Architecture & Tradeoffs' },
     { label: 'Behavioral', color: '#34d399', desc: 'Soft Skills & STAR' },
   ];
+
+  if (submitError) {
+    return (
+      <div className="bg-[var(--color-surface)] text-[var(--color-on-surface)] min-h-screen flex flex-col items-center justify-center p-8">
+        <ErrorState
+          type="ai-busy"
+          customAction={{
+            label: 'Retry Grading Process',
+            icon: 'refresh',
+            onClick: handleRetry
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-on-surface)] min-h-screen flex flex-col overflow-hidden">
@@ -58,15 +137,14 @@ export default function ProcessingPage() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 text-xs text-[var(--color-on-surface-variant)]">
             <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-ping inline-block" />
-            <span>Session #4421 Processing</span>
+            <span>Session Processing</span>
           </div>
           <Link to="/settings" className="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] hover:border-[var(--color-primary)] transition-colors text-xs font-bold text-[var(--color-on-surface)]">
-            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{mockUser.initials}</div>
-            <span className="hidden md:inline">{mockUser.name}</span>
+            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{sessionUser?.name?.[0]?.toUpperCase() ?? '?'}</div>
+            <span className="hidden md:inline">{sessionUser?.name ?? ''}</span>
           </Link>
         </div>
       </header>
-
 
       {/* Central Processing */}
       <main className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-2xl mx-auto w-full space-y-8">
@@ -84,7 +162,9 @@ export default function ProcessingPage() {
           <h1 className="text-2xl md:text-3xl font-extrabold text-[var(--color-on-surface)]">
             Grading your interview answers<span className="text-[var(--color-primary)]">...</span>
           </h1>
-          <p className="text-xs text-[var(--color-on-surface-variant)] h-5 transition-all">{SUBTEXTS[subtextIdx]}</p>
+          <p className="text-xs text-[var(--color-on-surface-variant)] h-5 transition-all">
+            {SUBTEXTS[subtextIdx]}
+          </p>
         </div>
 
         {/* Stream cards */}
@@ -93,7 +173,7 @@ export default function ProcessingPage() {
             <div key={i} className="p-3 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase" style={{ color: s.color }}>{s.label}</span>
-                {streams[i] === 'running' ? (
+                {streams[i] === 'running' && !submitDone ? (
                   <span className="material-symbols-outlined text-sm text-[var(--color-primary)] animate-spin">sync</span>
                 ) : (
                   <span className="material-symbols-outlined text-sm text-[var(--color-primary)]">check_circle</span>
@@ -116,13 +196,6 @@ export default function ProcessingPage() {
             <span>Aggregating SWOT Report</span>
             <span>{progress}%</span>
           </div>
-        </div>
-
-        {/* Fallback link */}
-        <div className="pt-2">
-          <Link to="/report/session_001" className="text-xs text-[var(--color-primary)] hover:underline font-semibold flex items-center justify-center gap-1">
-            View report directly →
-          </Link>
         </div>
       </main>
 

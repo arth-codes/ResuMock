@@ -1,9 +1,24 @@
+const { z } = require('zod');
 const InterviewSession = require('../models/interview_session');
 const Answer = require('../models/answer');
 const { executeCode } = require('../services/judge0Service');
 
 // Terminal statuses — once reached, the session is immutable.
 const TERMINAL = ['submitted', 'expired'];
+
+const saveAnswersSchema = z.object({
+  answers: z.array(z.object({
+    questionId: z.string().min(1),
+    submittedText: z.string().default(''),
+  })).min(1, '`answers` array is required'),
+});
+
+const executeAnswerSchema = z.object({
+  questionId: z.string().min(1, 'questionId is required'),
+  languageId: z.union([z.number(), z.string()]),
+  sourceCode: z.string().min(1, 'sourceCode is required'),
+  stdin: z.string().optional(),
+});
 
 /** GET /api/sessions/:id — fetch session + answers (pre-loaded by requireOwnership) */
 exports.getSession = async (req, res, next) => {
@@ -25,10 +40,12 @@ exports.saveAnswers = async (req, res, next) => {
       return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
     }
 
-    const { answers } = req.body; // [{ questionId, submittedText }]
-    if (!Array.isArray(answers) || answers.length === 0) {
-      return res.status(400).json({ code: 'validation_error', message: '`answers` array is required' });
+    const parsed = saveAnswersSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ code: 'validation_error', message: parsed.error.errors[0].message });
     }
+
+    const { answers } = parsed.data;
 
     // Upsert each answer by questionId — idempotent so retries are safe.
     const ops = answers.map(({ questionId, submittedText }) => ({
@@ -58,10 +75,12 @@ exports.executeAnswer = async (req, res, next) => {
       return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
     }
 
-    const { questionId, languageId, sourceCode, stdin } = req.body;
-    if (!questionId || !languageId || !sourceCode) {
-      return res.status(400).json({ code: 'validation_error', message: 'questionId, languageId, and sourceCode are required' });
+    const parsed = executeAnswerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ code: 'validation_error', message: parsed.error.errors[0].message });
     }
+
+    const { questionId, languageId, sourceCode, stdin } = parsed.data;
 
     const result = await executeCode(Number(languageId), sourceCode, stdin);
 

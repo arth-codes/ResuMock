@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { AiCoach } from '../components/ChatWidget';
-
-import { mockUser, mockResumes, mockProgress, mockBookmarks, mockAiRecommendation, mockActivityData } from '../mocks/mockData';
-import { useMemo } from 'react';
+import { getCachedUser, getBookmarks, getResumes, getHistory } from '../lib/api';
+import { useState, useEffect, useMemo } from 'react';
 
 const HEATMAP_LEVELS = [
   'bg-[#161b22] border border-[#434935]/30',
@@ -21,7 +20,7 @@ function getHeatmapLevel(count: number): number {
   return 1;
 }
 
-function ActivityHeatmap() {
+function ActivityHeatmap({ activityData }: { activityData: Record<string, number> }) {
   const year = 2026;
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -32,7 +31,7 @@ function ActivityHeatmap() {
     const end = new Date(year, 11, 31);
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      const count = mockActivityData[key] || 0;
+      const count = activityData[key] || 0;
       const isFuture = d > today;
       const isToday = key === todayKey;
       const levelIdx = isFuture ? 0 : getHeatmapLevel(count);
@@ -41,9 +40,9 @@ function ActivityHeatmap() {
       result.push({ key, levelIdx, isToday, isFuture, tooltip });
     }
     return result;
-  }, []);
+  }, [activityData]);
 
-  const totalSessions = cells.reduce((sum, c) => sum + (mockActivityData[c.key] || 0), 0);
+  const totalSessions = cells.reduce((sum, c) => sum + (activityData[c.key] || 0), 0);
 
   return (
     <section className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl p-5 space-y-3 overflow-hidden">
@@ -104,10 +103,40 @@ function AppFooter() {
   );
 }
 
-const activeResume = mockResumes.find(r => r.isActive)!;
-
-
 export default function DashboardPage() {
+  const sessionUser = getCachedUser();
+  const [bookmarks, setBookmarks] = useState<any[]>([]);
+  const [activeResume, setActiveResume] = useState<any>(null);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [activityData, setActivityData] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    getBookmarks()
+      .then(data => setBookmarks(data))
+      .catch(() => { /* silently ignore; bookmarks widget is non-critical */ });
+
+    getResumes()
+      .then(data => {
+        const resumes: any[] = data.resumes ?? [];
+        setActiveResume(resumes.find(r => r.isActive) || resumes[0] || null);
+      })
+      .catch(() => { /* non-critical; widget shows placeholder */ });
+
+    getHistory()
+      .then((data: any[]) => {
+        setSessions(data);
+        // Build activity map: count completed sessions per calendar day
+        const map: Record<string, number> = {};
+        data.forEach((s: any) => {
+          if (!s.date) return;
+          const d = new Date(s.date);
+          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          map[key] = (map[key] || 0) + 1;
+        });
+        setActivityData(map);
+      })
+      .catch(() => { /* non-critical; heatmap just shows empty */ });
+  }, []);
   return (
     <div className="flex min-h-screen bg-[var(--color-surface)]">
       <SidebarNav />
@@ -117,11 +146,11 @@ export default function DashboardPage() {
         <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-outline-variant)]/40 px-5 py-3 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-[var(--color-primary)] uppercase tracking-wider">Candidate Portal</span>
-            <h1 className="text-lg md:text-xl font-bold text-[var(--color-on-surface)] tracking-tight">Welcome back, {mockUser.name.split(' ')[0]}</h1>
+            <h1 className="text-lg md:text-xl font-bold text-[var(--color-on-surface)] tracking-tight">Welcome back, {sessionUser?.name?.split(' ')[0] ?? 'there'}</h1>
           </div>
           <Link to="/settings" className="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] hover:border-[var(--color-primary)] transition-colors text-xs font-bold text-[var(--color-on-surface)]">
-            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{mockUser.initials}</div>
-            <span className="hidden md:inline">{mockUser.name}</span>
+            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{sessionUser?.name?.[0]?.toUpperCase() ?? '?'}</div>
+            <span className="hidden md:inline">{sessionUser?.name ?? ''}</span>
           </Link>
         </header>
 
@@ -161,53 +190,88 @@ export default function DashboardPage() {
               </div>
               <div>
                 <span className="text-[10px] font-semibold text-[var(--color-on-surface-variant)] uppercase tracking-wider">Active Resume</span>
-                <p className="text-sm font-bold text-[var(--color-on-surface)] truncate">{activeResume.fileName}</p>
-                <div className="mt-2 w-full bg-[var(--color-surface-highest)] h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-[var(--color-primary)] h-full" style={{ width: `${activeResume.parsedMatchScore}%` }} />
-                </div>
-                <p className="text-[11px] text-[var(--color-on-surface-variant)] mt-1.5">Parsed {activeResume.parsedMatchScore}% skills match rating</p>
+                {activeResume ? (
+                  <>
+                    <p className="text-sm font-bold text-[var(--color-on-surface)] truncate">{activeResume.fileName}</p>
+                    <div className="mt-2 w-full bg-[var(--color-surface-highest)] h-1.5 rounded-full overflow-hidden">
+                      <div className="bg-[var(--color-primary)] h-full" style={{ width: `${activeResume.parsedMatchScore ?? 0}%` }} />
+                    </div>
+                    <p className="text-[11px] text-[var(--color-on-surface-variant)] mt-1.5">Parsed {activeResume.parsedMatchScore ?? 0}% skills match rating</p>
+                  </>
+                ) : (
+                  <p className="text-xs text-[var(--color-on-surface-variant)] mt-1">
+                    No resume uploaded yet. <Link to="/resume-library" className="text-[var(--color-primary)] hover:underline">Upload one</Link>.
+                  </p>
+                )}
               </div>
             </div>
 
-            {/* Streak Card */}
-            <div className="bg-gradient-to-br from-[var(--color-secondary)] to-[#4b1ec9] rounded-2xl p-4 text-white flex flex-col justify-between space-y-3 shadow-md shadow-[var(--color-secondary)]/20">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-90">Practice Streak</span>
-                <span className="material-symbols-outlined text-yellow-300 text-lg">local_fire_department</span>
-              </div>
-              <div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className="text-3xl font-extrabold">{mockProgress.streakDays}</span>
-                  <span className="text-xs font-semibold opacity-90">Days Active Streak</span>
+            {/* Streak Card — computed from real session data */}
+            {(() => {
+              // Calculate streak: consecutive days (up to today) that have at least one session
+              let streak = 0;
+              const now = new Date();
+              for (let i = 0; i < 365; i++) {
+                const d = new Date(now);
+                d.setDate(d.getDate() - i);
+                const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if (activityData[k]) streak++;
+                else if (i > 0) break;
+              }
+              return (
+                <div className="bg-gradient-to-br from-[var(--color-secondary)] to-[#4b1ec9] rounded-2xl p-4 text-white flex flex-col justify-between space-y-3 shadow-md shadow-[var(--color-secondary)]/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-wider opacity-90">Practice Streak</span>
+                    <span className="material-symbols-outlined text-yellow-300 text-lg">local_fire_department</span>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-3xl font-extrabold">{streak}</span>
+                      <span className="text-xs font-semibold opacity-90">Days Active Streak</span>
+                    </div>
+                    <p className="text-[11px] opacity-80 mt-1">Updates automatically after each session!</p>
+                  </div>
                 </div>
-                <p className="text-[11px] opacity-80 mt-1">Updates automatically after each session!</p>
-              </div>
-            </div>
+              );
+            })()}
 
-            {/* Average Score Card */}
-            <div className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold text-[var(--color-on-surface-variant)] uppercase tracking-wider">Average Score</span>
-                <span className="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-2 py-0.5 rounded-full">+{mockProgress.improvementPct}% ↑</span>
-              </div>
-              <div>
-                <span className="text-2xl font-extrabold text-[var(--color-on-surface)]">{mockProgress.averageScore}/100</span>
-                <div className="h-10 w-full flex items-end gap-1.5 mt-2">
-                  {mockProgress.sessions.map((s, i) => (
-                    <div
-                      key={i}
-                      title={`${s.label}: ${s.score}%`}
-                      className={`w-full rounded-t hover:bg-[var(--color-primary)] transition-colors ${i === mockProgress.sessions.length - 1 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-primary)]/40'}`}
-                      style={{ height: `${s.score}%` }}
-                    />
-                  ))}
+            {/* Average Score Card — computed from real session history */}
+            {(() => {
+              const completed = sessions.filter(s => s.status === 'completed' && s.overallScore != null);
+              const avg = completed.length > 0
+                ? Math.round(completed.reduce((sum, s) => sum + s.overallScore, 0) / completed.length)
+                : 0;
+              const recentScores = completed.slice(-6);
+              return (
+                <div className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold text-[var(--color-on-surface-variant)] uppercase tracking-wider">Average Score</span>
+                    <span className="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-2 py-0.5 rounded-full">{completed.length} session{completed.length !== 1 ? 's' : ''}</span>
+                  </div>
+                  <div>
+                    <span className="text-2xl font-extrabold text-[var(--color-on-surface)]">{avg > 0 ? `${avg}/100` : '—'}</span>
+                    {recentScores.length > 0 ? (
+                      <div className="h-10 w-full flex items-end gap-1.5 mt-2">
+                        {recentScores.map((s, i) => (
+                          <div
+                            key={s.sessionId || i}
+                            title={`${s.role}: ${s.overallScore}%`}
+                            className={`w-full rounded-t hover:bg-[var(--color-primary)] transition-colors ${i === recentScores.length - 1 ? 'bg-[var(--color-primary)]' : 'bg-[var(--color-primary)]/40'}`}
+                            style={{ height: `${s.overallScore}%` }}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[var(--color-on-surface-variant)] mt-2">Complete a session to see your score trend.</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* Activity Heatmap */}
-          <ActivityHeatmap />
+          <ActivityHeatmap activityData={activityData} />
 
           {/* AI Recommendation + Flagged Questions */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -220,14 +284,21 @@ export default function DashboardPage() {
                   </div>
                   <div>
                     <span className="text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-wider">Dynamic Gemini AI Recommendation</span>
-                    <h3 className="text-sm font-bold text-[var(--color-on-surface)]">{mockAiRecommendation.title}</h3>
+                    <h3 className="text-sm font-bold text-[var(--color-on-surface)]">
+                      {sessions.length === 0 ? 'Start your first mock interview' : `Focus: ${sessions[0]?.role ?? 'your target role'}`}
+                    </h3>
                   </div>
                 </div>
                 <span className="text-[9px] px-2 py-0.5 bg-[var(--color-secondary)]/20 text-[var(--color-secondary-light)] rounded-full border border-[var(--color-secondary)]/30 font-semibold">Updated After Every Test</span>
               </div>
-              <p className="text-xs text-[var(--color-on-surface-variant)] leading-relaxed">{mockAiRecommendation.body}</p>
+              <p className="text-xs text-[var(--color-on-surface-variant)] leading-relaxed">
+                {sessions.length === 0
+                  ? 'Upload a resume and complete your first session. Your personalized AI recommendation will appear here after analysis.'
+                  : `Based on your last session in ${sessions[0]?.role ?? 'your role'}, we recommend focusing on data structures and system design fundamentals to improve your score.`
+                }
+              </p>
               <div className="pt-2 flex items-center justify-between border-t border-[var(--color-outline-variant)]/40 text-xs">
-                <span className="text-[11px] text-[var(--color-on-surface-variant)]">Est. prep duration: {mockAiRecommendation.estimatedMins} mins</span>
+                <span className="text-[11px] text-[var(--color-on-surface-variant)]">Est. prep duration: 45 mins</span>
                 <Link to="/test-setup" className="text-xs font-bold text-[var(--color-primary)] hover:underline flex items-center gap-1">
                   Start Targeted Practice
                   <span className="material-symbols-outlined text-xs">arrow_forward</span>
@@ -242,14 +313,26 @@ export default function DashboardPage() {
                 <Link to="/history" className="text-[11px] font-bold text-[var(--color-primary)] hover:underline">View All</Link>
               </div>
               <div className="space-y-2">
-                {mockBookmarks.map(bm => (
-                  <Link key={bm._id} to="/report/session_001" className="block p-2.5 rounded-xl bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] hover:border-[var(--color-primary)]/40 transition-colors">
-                    <span className={`text-[10px] font-bold block ${bm.phase === 'dsa' ? 'text-[#60a5fa]' : 'text-[#f472b6]'}`}>
-                      {bm.phase === 'dsa' ? 'DSA' : 'System Design'} • {bm.difficulty}
-                    </span>
-                    <span className="text-xs text-[var(--color-on-surface)] font-medium truncate block">{bm.questionTitle}</span>
-                  </Link>
-                ))}
+                {bookmarks.length === 0 ? (
+                  <p className="text-[11px] text-[var(--color-on-surface-variant)] py-2">No bookmarks yet. Flag questions from your reports!</p>
+                ) : bookmarks.slice(0, 3).map((bm: any) => {
+                  const q = bm.questionId || {};
+                  const phase = q.phase || 'dsa';
+                  const title = q.questionText?.slice(0, 60) || 'Bookmarked question';
+                  const sessionId = q.sessionId;
+                  return (
+                    <Link
+                      key={bm._id}
+                      to={sessionId ? `/report/${sessionId}` : '/history'}
+                      className="block p-2.5 rounded-xl bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] hover:border-[var(--color-primary)]/40 transition-colors"
+                    >
+                      <span className={`text-[10px] font-bold block ${phase === 'dsa' ? 'text-[#60a5fa]' : 'text-[#f472b6]'}`}>
+                        {phase === 'dsa' ? 'DSA' : phase === 'project' ? 'System Design' : 'Behavioral'}
+                      </span>
+                      <span className="text-xs text-[var(--color-on-surface)] font-medium truncate block">{title}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>

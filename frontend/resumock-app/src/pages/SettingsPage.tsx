@@ -3,9 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { DeleteAccountModal } from '../components/Modal';
 import { PasswordInput } from '../components/PasswordInput';
-import { mockUser } from '../mocks/mockData';
+import { logout, updateAccount, changePassword, deleteAccount, getCachedUser } from '../lib/api';
 
-function AppFooter() {
+function AppFooter({ onLogout }: { onLogout: () => void }) {
   return (
     <footer className="mt-auto border-t border-[var(--color-outline-variant)]/40 bg-[var(--color-surface-lowest)] px-5 py-4 text-xs text-[var(--color-on-surface-variant)]">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
@@ -13,7 +13,7 @@ function AppFooter() {
         <div className="flex gap-5">
           <a href="#" className="hover:text-[var(--color-primary)]">Privacy</a>
           <a href="#" className="hover:text-[var(--color-primary)]">Terms</a>
-          <Link to="/" className="hover:text-[var(--color-primary)]">Log Out</Link>
+          <button onClick={onLogout} className="hover:text-[var(--color-primary)] cursor-pointer">Log Out</button>
         </div>
       </div>
     </footer>
@@ -24,28 +24,68 @@ function AppFooter() {
 // Fix #7: No profile card at top of page (form already shows user details)
 
 export default function SettingsPage() {
-  const [name, setName] = useState(mockUser.name);
-  const [email, setEmail] = useState(mockUser.email);
-  const [role, setRole] = useState('Full-Stack Developer');
-  const [bio, setBio] = useState('Full-Stack Software Engineer with 4 years experience building distributed web apps in React, Node.js, and PostgreSQL.');
+  const sessionUser = getCachedUser();
+  const [name, setName] = useState(sessionUser?.name ?? '');
+  const [email, setEmail] = useState(sessionUser?.email ?? '');
+  const [role, setRole] = useState(sessionUser?.role ?? '');
+  const [bio, setBio] = useState(sessionUser?.bio ?? '');
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const navigate = useNavigate();
 
-  function handleSaveProfile(e: React.FormEvent) {
-    e.preventDefault();
-    alert('Profile details updated successfully!');
+  async function handleLogout() {
+    try { await logout(); } catch { /* session may already be gone */ }
+    navigate('/');
   }
 
-  function handleUpdatePassword(e: React.FormEvent) {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [saveSuccess, setSaveSuccess] = useState('');
+
+  async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
-    alert('Password updated successfully!');
-    setNewPassword('');
-    setCurrentPassword('');
+    setSaving(true);
+    setSaveError('');
+    setSaveSuccess('');
+    try {
+      await updateAccount({ name, email, role, bio });
+      setSaveSuccess('Profile updated successfully!');
+    } catch (err: any) {
+      setSaveError(err.message || 'Failed to update profile.');
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function handleDeleteConfirm() {
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwError, setPwError] = useState('');
+  const [pwSuccess, setPwSuccess] = useState('');
+
+  async function handleUpdatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwSaving(true);
+    setPwError('');
+    setPwSuccess('');
+    try {
+      await changePassword(currentPassword, newPassword);
+      setPwSuccess('Password updated successfully!');
+      setNewPassword('');
+      setCurrentPassword('');
+    } catch (err: any) {
+      setPwError(err.message || 'Failed to update password.');
+    } finally {
+      setPwSaving(false);
+    }
+  }
+
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDeleteConfirm() {
+    setDeleting(true);
+    try {
+      await deleteAccount();
+    } catch { /* account may already be gone */ }
     setShowDeleteModal(false);
     navigate('/');
   }
@@ -65,8 +105,8 @@ export default function SettingsPage() {
             <h1 className="text-lg md:text-xl font-bold text-[var(--color-on-surface)] tracking-tight">Preferences &amp; Security</h1>
           </div>
           <Link to="/settings" className="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] hover:border-[var(--color-primary)] transition-colors text-xs font-bold text-[var(--color-on-surface)]">
-            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{mockUser.initials}</div>
-            <span className="hidden md:inline">{mockUser.name}</span>
+            <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{sessionUser?.name?.[0]?.toUpperCase() ?? '?'}</div>
+            <span className="hidden md:inline">{sessionUser?.name ?? ''}</span>
           </Link>
         </header>
 
@@ -121,12 +161,15 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end items-center gap-3 pt-2">
+                {saveError && <span className="text-xs text-rose-400">{saveError}</span>}
+                {saveSuccess && <span className="text-xs text-emerald-400">{saveSuccess}</span>}
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-5 py-2 text-xs bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
+                  disabled={saving}
+                  className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-5 py-2 text-xs bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
                 >
-                  Save Profile Changes
+                  {saving ? 'Saving…' : 'Save Profile Changes'}
                 </button>
               </div>
             </form>
@@ -160,12 +203,15 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <div className="flex justify-end pt-2">
+              <div className="flex justify-end items-center gap-3 pt-2">
+                {pwError && <span className="text-xs text-rose-400">{pwError}</span>}
+                {pwSuccess && <span className="text-xs text-emerald-400">{pwSuccess}</span>}
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-5 py-2 text-xs bg-[var(--color-surface-high)] text-[var(--color-on-surface)] border border-[var(--color-outline-variant)] hover:bg-[var(--color-surface-highest)]"
+                  disabled={pwSaving}
+                  className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-5 py-2 text-xs bg-[var(--color-surface-high)] text-[var(--color-on-surface)] border border-[var(--color-outline-variant)] hover:bg-[var(--color-surface-highest)] disabled:opacity-60"
                 >
-                  Update Password
+                  {pwSaving ? 'Updating…' : 'Update Password'}
                 </button>
               </div>
             </form>
@@ -198,13 +244,14 @@ export default function SettingsPage() {
           </section>
         </div>
 
-        <AppFooter />
+        <AppFooter onLogout={handleLogout} />
       </main>
 
       <DeleteAccountModal
         open={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDeleteConfirm}
+        loading={deleting}
       />
       <MobileBottomNav />
     </div>

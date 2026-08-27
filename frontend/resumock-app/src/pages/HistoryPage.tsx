@@ -2,8 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { ErrorState } from '../components/ErrorState';
-import { mockSessions, mockUser } from '../mocks/mockData';
-import type { InterviewSession } from '../types';
+import { getHistory, getCachedUser } from '../lib/api';
 
 function AppFooter() {
   return (
@@ -22,32 +21,27 @@ function AppFooter() {
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
-// Simulated async fetch — toggle FORCE_ERROR to simulate network failure
-const FORCE_ERROR = false;
-
 function useFetchSessions() {
   const [state, setState] = useState<LoadState>('loading');
-  const [sessions, setSessions] = useState<InterviewSession[]>([]);
+  const [sessions, setSessions] = useState<any[]>([]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (FORCE_ERROR) {
-        setState('error');
-      } else {
-        setSessions(mockSessions);
-        setState('loaded');
-      }
-    }, 400);
-    return () => clearTimeout(timer);
-  }, []);
+  function load() {
+    setState('loading');
+    getHistory()
+      .then(data => { setSessions(data); setState('loaded'); })
+      .catch(() => setState('error'));
+  }
 
-  return { state, sessions, retry: () => setState('loading') };
+  useEffect(() => { load(); }, []);
+
+  return { state, sessions, retry: load };
 }
 
 export default function HistoryPage() {
   const [searchParams] = useSearchParams();
   const isDevPreview = searchParams.get('devPreview') === 'true';
   const [devState, setDevState] = useState<'populated' | 'empty' | 'error'>('populated');
+  const sessionUser = getCachedUser();
 
   const { state: loadState, sessions, retry } = useFetchSessions();
 
@@ -83,8 +77,8 @@ export default function HistoryPage() {
               New Session
             </Link>
             <Link to="/settings" className="flex items-center gap-2.5 p-1 pr-3 rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] hover:border-[var(--color-primary)] transition-colors text-xs font-bold text-[var(--color-on-surface)]">
-              <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{mockUser.initials}</div>
-              <span className="hidden md:inline">{mockUser.name}</span>
+              <div className="w-7 h-7 rounded-full bg-[var(--color-secondary)] text-white flex items-center justify-center font-bold text-[11px]">{sessionUser?.name?.[0]?.toUpperCase() ?? '?'}</div>
+              <span className="hidden md:inline">{sessionUser?.name ?? ''}</span>
             </Link>
           </div>
         </header>
@@ -148,13 +142,13 @@ export default function HistoryPage() {
                   </thead>
                   <tbody className="divide-y divide-[var(--color-outline-variant)]/40">
                     {sessions.map((session, idx) => (
-                      <tr key={session._id} className="hover:bg-[var(--color-surface-high)]/50 transition-colors">
+                      <tr key={session.sessionId} className="hover:bg-[var(--color-surface-high)]/50 transition-colors">
                         <td className="px-5 py-4">
                           <span className="font-bold text-[var(--color-on-surface)] block">
-                            {new Date(session.startedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            {new Date(session.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </span>
                           <span className="text-[11px] text-[var(--color-on-surface-variant)]">
-                            {new Date(session.startedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(session.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                           </span>
                         </td>
                         <td className="px-5 py-4">
@@ -169,22 +163,34 @@ export default function HistoryPage() {
                           </div>
                         </td>
                         <td className="px-5 py-4 text-center">
-                          <span className="px-2.5 py-0.5 bg-[var(--color-primary)]/20 text-[var(--color-primary)] rounded-full text-[11px] font-bold border border-[var(--color-primary)]/30">
-                            {session.overallScore}%
-                          </span>
+                          {session.overallScore != null ? (
+                            <span className="px-2.5 py-0.5 bg-[var(--color-primary)]/20 text-[var(--color-primary)] rounded-full text-[11px] font-bold border border-[var(--color-primary)]/30">
+                              {session.overallScore}%
+                            </span>
+                          ) : (
+                            <span className="text-[var(--color-on-surface-variant)] text-[11px]">—</span>
+                          )}
                         </td>
                         <td className="px-5 py-4 text-center">
-                          <span className="px-2.5 py-0.5 bg-emerald-500/15 text-emerald-400 rounded-full text-[10px] font-bold">
-                            Completed
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            session.status === 'completed'
+                              ? 'bg-emerald-500/15 text-emerald-400'
+                              : 'bg-amber-500/15 text-amber-400'
+                          }`}>
+                            {session.status === 'completed' ? 'Completed' : 'In Progress'}
                           </span>
                         </td>
                         <td className="px-5 py-4 text-right">
-                          <Link
-                            to={`/report/${session._id}`}
-                            className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-3 py-1 text-[11px] bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
-                          >
-                            View Report →
-                          </Link>
+                          {session.status === 'completed' ? (
+                            <Link
+                              to={`/report/${session.sessionId}`}
+                              className="inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer transition-all duration-200 px-3 py-1 text-[11px] bg-[var(--color-primary)] text-[var(--color-on-primary)] hover:bg-[var(--color-primary-hover)]"
+                            >
+                              View Report →
+                            </Link>
+                          ) : (
+                            <span className="text-[var(--color-on-surface-variant)] text-[11px]">Pending</span>
+                          )}
                         </td>
                       </tr>
                     ))}

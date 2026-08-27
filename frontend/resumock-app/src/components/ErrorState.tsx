@@ -10,7 +10,8 @@ export type ErrorStateType =
   | 'report-failed'     // Report generation failed
   | 'upload-failed'     // Resume upload failed
   | 'judge0-error'      // Code execution error
-  | 'session-expired';  // JWT expired / auth error
+  | 'session-expired'   // JWT expired / auth error
+  | 'server-error';     // Unexpected server / network error on init
 
 interface ErrorConfig {
   icon: string;
@@ -98,6 +99,14 @@ function getConfig(type: ErrorStateType, customAction?: ErrorConfig['action']): 
         title: 'Session Expired',
         description: 'Your login session has expired. Please log in again to continue your interview practice.',
         action: customAction ?? { label: 'Log In Again', icon: 'login', to: '/' },
+      };
+    case 'server-error':
+      return {
+        icon: 'cloud_off',
+        iconClass: 'bg-[var(--color-error)]/15 text-[var(--color-error)]',
+        title: 'Something Went Wrong',
+        description: 'We encountered an unexpected error connecting to ResuMock servers. Please refresh the page to try again.',
+        action: customAction ?? { label: 'Refresh', icon: 'refresh', onClick: () => window.location.reload() },
       };
   }
 }

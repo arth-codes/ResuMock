@@ -5,6 +5,8 @@ const Resume = require('../models/resume');
 const { uploadResumeBuffer, deleteResumeFile } = require('../services/cloudinary.service');
 const { parseResumeText } = require('../services/gemini.service');
 
+const { z } = require('zod');
+
 // Detect file type using magic bytes to prevent renamed malicious uploads
 const detectFileType = (buffer) => {
   if (!buffer || buffer.length < 4) return null;
@@ -87,13 +89,18 @@ exports.getResume = async (req, res) => {
   return res.json({ resume: req.resource });
 };
 
+const updateResumeSchema = z.object({
+  parsedData: z.object({}).passthrough(),
+});
+
 exports.updateResume = async (req, res, next) => {
   try {
-    if (!req.body.parsedData || typeof req.body.parsedData !== 'object') {
-      return res.status(400).json({ code: 'validation_error', message: 'parsedData object is required' });
+    const parsed = updateResumeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ code: 'validation_error', message: parsed.error.errors[0].message });
     }
 
-    req.resource.parsedData = req.body.parsedData;
+    req.resource.parsedData = parsed.data.parsedData;
     await req.resource.save();
 
     return res.json({ resume: req.resource });

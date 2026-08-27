@@ -6,6 +6,8 @@ interface AiCoachProps {
   placeholder?: string;
   title?: string;
   titleIcon?: string;
+  /** When supplied, called with the user's message; the resolved string is shown as the AI reply. */
+  onSend?: (text: string) => Promise<string>;
 }
 
 export function AiCoach({
@@ -13,6 +15,7 @@ export function AiCoach({
   placeholder = 'Ask a follow-up question...',
   title = 'AI Coach',
   titleIcon = 'smart_toy',
+  onSend,
 }: AiCoachProps) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
@@ -34,7 +37,7 @@ export function AiCoach({
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const text = input.trim();
     if (!text) return;
@@ -43,14 +46,21 @@ export function AiCoach({
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response (Stage 2: replace with real POST /api/report/:sessionId/chat)
-    setTimeout(() => {
+    try {
+      let reply: string;
+      if (onSend) {
+        reply = await onSend(text);
+      } else {
+        // Fallback mock for contexts without a real backend handler
+        await new Promise(r => setTimeout(r, 1200));
+        reply = `Great question about "${text.slice(0, 60)}${text.length > 60 ? '...' : ''}". In a real session, our AI would provide contextual feedback scoped to this report's questions and your specific answers.`;
+      }
+      setMessages(prev => [...prev, { role: 'ai', content: reply }]);
+    } catch {
+      setMessages(prev => [...prev, { role: 'ai', content: 'Sorry, I encountered an error. Please try again.' }]);
+    } finally {
       setIsTyping(false);
-      setMessages(prev => [...prev, {
-        role: 'ai',
-        content: `Great question about "${text.slice(0, 60)}${text.length > 60 ? '...' : ''}". In a real session, our AI would provide contextual feedback scoped to this report's questions and your specific answers.`,
-      }]);
-    }, 1200);
+    }
   }
 
   return (
