@@ -11,8 +11,9 @@
 | Auth | JWT (httpOnly cookie) + bcrypt | No cost, stateless |
 | Validation | Zod (server-side) | N/A |
 | File Storage | Cloudinary | Free tier, ~25GB |
-| Code Execution | Judge0 via RapidAPI Basic plan | Free, ~50 executions/day |
-| AI Layer | Google Gemini API (`gemini-2.5-flash`) | Free, no credit card required |
+| Code Execution | Judge0 (originally planned) → Piston (mid-project) | **Known limitation** — see README. Judge0's free RapidAPI tier required payment when re-checked; Piston's public API closed to unauthenticated access Feb 2026. Self-hosting is free but not currently deployed. |
+| Email (password reset) | Nodemailer via Gmail SMTP | Free, personal Gmail App Password |
+| AI Layer | Google Gemini API (`gemini-3.6-flash`, updated from `gemini-2.5-flash` mid-project) | Free tier confirmed via Google AI Studio usage dashboard |
 | Deployment | Vercel (frontend) + Render (backend) | Free tiers |
 
 ## 2. Auth Design
@@ -20,6 +21,7 @@
 - **Session mechanism:** JWT, httpOnly cookie
 - **Authorization:** every route touching a resume, session, or report verifies `req.user.id` ownership
 - **Landing page integration:** login/signup form renders inline on the landing page (modal or embedded section) — there is no separate `/login` route the user must navigate to first
+- **Password reset (added mid-project):** cryptographically random token, hashed before storage (never stored raw — same principle as passwords), 30-minute expiry, single-use, emailed via Nodemailer/Gmail SMTP
 
 ## 3. Interview Flow & Grading Architecture
 
@@ -36,7 +38,7 @@
 - All questions are loaded up front; the user can freely move **Next/Previous** across the entire question set (not gated by phase)
 - **One master timer** starts on test launch and runs continuously until submission, including time spent revisiting earlier questions
 - Per-question time is computed from timestamps logged on each question-focus/navigation event, not from separate timers
-- Each code submission is checked by Judge0 immediately for compile/run/test-case correctness — this is independent of and faster than AI grading, and its result is surfaced to the user instantly (not withheld until the report)
+- Each code submission is checked instantly for compile/run/test-case correctness via a code-execution service — this is independent of and faster than AI grading, and its result is surfaced to the user immediately (not withheld until the report). **See README "Known Limitations" — this integration changed providers mid-project and has an open issue.**
 
 ### Grading (post-submission, parallel)
 On Submit:
@@ -93,7 +95,7 @@ On Submit:
 | 6 | CORS | Only your frontend should call your backend | Environment-based CORS config, no wildcard `*` in production |
 | 7 | HTTP Security Headers | Extra browser-side safety instructions | `helmet`: CSP, HSTS, clickjacking prevention |
 | 8 | File Upload Safety | Resumes are a common attack vector | MIME + magic-byte validation, 5MB cap, UUID renaming before Cloudinary upload |
-| 9 | Error Handling | Don't leak internals when something breaks | Generic client-facing errors; structured server-side logging (`pino`) |
+| 9 | Error Handling | Don't leak internals when something breaks | Generic client-facing errors; structured server-side logging (`pino`); every error response includes a stable `code` field (see Error Code Contract below) so the frontend can show a specific, relevant message instead of one generic fallback |
 | 10 | Dependency Security | Installed packages can have known vulnerabilities | `npm audit` before each deploy; pinned versions on auth-critical packages |
 | 11 | XSS Prevention | Don't let injected scripts run in other users' browsers | No `dangerouslySetInnerHTML`, no `eval()`; AI feedback rendered as plain text/React children |
 | 12 | Deploy Checklist | Catch misconfigurations before shipping | Env vars set, CORS locked, rate limits active, `helmet` active |
@@ -110,12 +112,17 @@ On Submit:
 - **Batched calls:** grading is 3 calls/session (not 10), which is the primary lever for staying inside free-tier limits even with parallel execution
 
 ## 8. Deployment Checklist (Pre-Ship Gate)
-- [ ] All secrets in Render/Vercel environment variables, not committed to git
-- [ ] CORS origin locked to production frontend URL
-- [ ] Rate limiting active on AI and code-execution routes
-- [ ] `helmet` middleware active
+- [x] All secrets in Render/Vercel environment variables, not committed to git
+- [x] CORS origin locked to production frontend URL
+- [x] Rate limiting active on AI and code-execution routes
+- [x] `helmet` middleware active
 - [ ] `npm audit` run with no unresolved high/critical vulnerabilities
-- [ ] File upload validation tested (type, size, renaming)
-- [ ] Error responses verified to not leak stack traces in production
-- [ ] JWT cookie flags verified (`httpOnly`, `secure`, `sameSite`)
-- [ ] Parallel grading calls tested under normal load without hitting Gemini RPM limits
+- [x] File upload validation tested (type, size, renaming)
+- [x] Error responses verified to not leak stack traces in production
+- [x] JWT cookie flags verified (`httpOnly`, `secure`, `sameSite`)
+- [x] Parallel grading calls tested under normal load without hitting Gemini RPM limits
+
+## 9. Production Learnings (Discovered During Deployment)
+- **Cross-origin cookies:** Vercel (frontend) and Render (backend) are different domains. `sameSite: 'none'; secure: true` alone was not sufficient — browsers with strict third-party cookie blocking (Chrome Incognito by default) still rejected the auth cookie. Fixed with a Vercel rewrite proxy (`vercel.json`) forwarding `/api/*` to the Render backend, making all API calls same-origin from the browser's perspective. See `BACKEND_SCHEMA.md` for the exact config.
+- **SPA routing on Vercel:** direct navigation to any non-root route (e.g., pasting `/dashboard` into a fresh tab) returned Vercel's server-level 404, since React Router's client-side routes aren't real server paths. Fixed with a `vercel.json` rewrite: all paths → `/index.html`.
+- **Free-tier APIs can change without notice:** Piston's public code-execution API restricted access to authorized users only, after this project had already integrated it — a reminder that "free, no-signup" third-party APIs are not guaranteed stable over a project's timeline. See README "Known Limitations."

@@ -2,6 +2,49 @@
 
 Stack: MongoDB (Mongoose) + Express + JWT auth. No RLS (Postgres-only feature) — ownership is enforced via Express middleware on every route instead.
 
+## Actual Folder Structure (as built)
+```
+backend/src/
+├── config/
+│   └── db.js
+├── controllers/
+│   ├── auth.js
+│   ├── bookmarks.js
+│   ├── history.js
+│   ├── interview.js
+│   ├── resume.js
+│   └── sessionController.js   -- auth session check (GET /api/auth/me), separate
+│                                  from InterviewSession model, naming kept distinct
+├── middleware/
+│   ├── errorHandler.js
+│   ├── requireAuth.js
+│   └── requireOwnership.js
+├── models/
+│   ├── answer.js
+│   ├── bookmark.js
+│   ├── interview_session.js
+│   ├── phase_grade.js
+│   ├── question.js
+│   ├── report.js
+│   ├── resume.js
+│   └── user.js
+├── routes/
+│   ├── auth.js
+│   ├── bookmarks.js
+│   ├── history.js
+│   ├── interview.js
+│   ├── resume.js
+│   └── session.js
+├── services/
+│   ├── cloudinary.service.js
+│   ├── email.service.js       -- added post-launch, for password reset
+│   ├── gemini.service.js
+│   └── judge0.service.js      -- name kept for continuity; see README "Known
+│                                  Limitations" for what it actually calls
+├── app.js
+└── index.js
+```
+
 ## Entities
 
 ### users
@@ -17,12 +60,12 @@ createdAt      Date, default now
 ```
 _id            ObjectId pk
 userId         ObjectId, ref: users, required
-fileName       String, required  -- original display name, e.g. "Senior_Eng_v2.pdf"
+fileName       String, required
 cloudinaryUrl  String, required
 parsedData     Object  -- { projects: [], skills: [], experience: [] }
 uploadedAt     Date, default now
 ```
-**Multiple resumes per user, supported from v1** (Resume Library screen) — a user can upload, view, and select from several resumes, choosing which one to use per interview session. `interview_sessions.resumeId` points to whichever resume was active for that session.
+Multiple resumes per user, supported from v1 (Resume Library screen).
 
 ### interview_sessions
 ```
@@ -33,7 +76,7 @@ role             String, enum: [Frontend Developer, Backend Developer, Full-Stac
                                  Software Engineer, Data Analyst, Data Scientist, ML/AI Engineer,
                                  DevOps Engineer, Mobile Developer, QA/SDET, Cybersecurity]
 targetCompany    String
-difficulty       String, enum: [easy, medium, hard]
+difficulty       String, enum: [easy, medium, hard]  -- inferred by Gemini from targetCompany
 status           String, enum: [in-progress, completed], default: in-progress
 startedAt        Date
 submittedAt      Date
@@ -45,7 +88,7 @@ totalTimeSeconds Number
 _id            ObjectId pk
 sessionId      ObjectId, ref: interview_sessions, required
 phase          String, enum: [dsa, project, culture-fit]
-order          Number  -- position for Next/Previous navigation
+order          Number
 questionText   String, required
 rubric         String
 ```
@@ -53,13 +96,14 @@ rubric         String
 ### answers
 ```
 _id              ObjectId pk
-questionId       ObjectId, ref: questions, required, unique  -- one answer per question
-sessionId        ObjectId, ref: interview_sessions, required  -- denormalized for fast lookups
-submittedText    String  -- code or free text
-judge0Result     Object  -- { status, testCasesPassed, runtime, memory } (dsa phase only)
+questionId       ObjectId, ref: questions, required, unique
+sessionId        ObjectId, ref: interview_sessions, required
+submittedText    String
+executionResult  Object  -- { status, testCasesPassed, runtime, memory } (dsa phase only;
+                             see README known limitations for execution backend used)
 timeSpentSeconds Number
 pasteFlag        Boolean, default: false
-navigationLog    [Date]  -- timestamps of focus events, used to compute time-per-question
+navigationLog    [Date]
 ```
 
 ### phase_grades
@@ -70,15 +114,15 @@ phase           String, enum: [dsa, project, culture-fit]
 questionScores  [{ questionId, score, feedback, testCasesPassed }]
 gradedAt        Date
 ```
-Compound unique index on `(sessionId, phase)` — one grading result per phase per session.
+Compound unique index on `(sessionId, phase)`.
 
 ### reports
 ```
 _id                   ObjectId pk
 sessionId             ObjectId, ref: interview_sessions, required, unique
 overallScore          Number
-swotSummary           Object  -- { strengths, weaknesses, opportunities, threats }
-perQuestionBreakdown  [Object]  -- aggregated from the 3 phase_grades documents
+swotSummary           Object
+perQuestionBreakdown  [Object]
 integrityFlags        [Object]  -- { questionId, type: 'paste'|'duplicate', detail }
 generatedAt           Date
 ```
@@ -92,25 +136,30 @@ note         String
 createdAt    Date, default now
 ```
 
+### password_reset_tokens (added post-launch)
+```
+_id          ObjectId pk
+userId       ObjectId, ref: users, required
+tokenHash    String, required  -- token itself never stored raw, only its hash
+expiresAt    Date, required    -- 30 minutes from creation
+used         Boolean, default: false
+createdAt    Date, default now
+```
+
 ## Indexes
 - `users.email` — unique
 - `resumes: { userId: 1, uploadedAt: -1 }`
-- `interview_sessions: { userId: 1, startedAt: -1 }` — powers the History list
+- `interview_sessions: { userId: 1, startedAt: -1 }`
 - `questions: { sessionId: 1, order: 1 }`
 - `answers: { sessionId: 1 }`, `answers.questionId` — unique
 - `phase_grades: { sessionId: 1, phase: 1 }` — unique compound
 - `reports.sessionId` — unique
 - `bookmarks: { userId: 1, createdAt: -1 }`
+- `password_reset_tokens: { userId: 1 }`, `tokenHash` — unique
 
 ## Authorization (Express middleware, replaces RLS)
-Two middleware functions applied to every protected route:
 - `requireAuth` — verifies the JWT httpOnly cookie, attaches `req.user`
 - `requireOwnership(model)` — loads the requested resource, checks `resource.userId.equals(req.user.id)`, else `403`
-
-```js
-router.get('/api/interview/:sessionId', requireAuth, requireOwnership(InterviewSession), getSession);
-```
-This is the functional equivalent of a Postgres RLS policy like `read if owner_id = auth.uid()` — just enforced in application code rather than the database layer, since MongoDB has no native row-level security.
 
 ## API Endpoints
 
@@ -119,58 +168,61 @@ This is the functional equivalent of a Postgres RLS policy like `read if owner_i
 POST   /api/auth/signup
 POST   /api/auth/login
 POST   /api/auth/logout
-PATCH  /api/auth/account       -- update name/email
-DELETE /api/auth/account       -- delete account + cascade delete resumes/sessions
+GET    /api/auth/me                    -- session check, returns current user or 401
+PATCH  /api/auth/account                -- update name/email
+PATCH  /api/auth/password               -- change password (requires current password)
+POST   /api/auth/forgot-password        -- generates reset token, sends email
+POST   /api/auth/reset-password         -- { token, newPassword } → verifies + updates
+DELETE /api/auth/account                -- delete account + cascade delete all user data
 ```
 
 ### Resume
 ```
-POST   /api/resume/upload      -- upload + parse via Gemini, adds a new resume to the library
-GET    /api/resume             -- list all resumes for the logged-in user (Resume Library screen)
-GET    /api/resume/:id         -- view one resume's details/parsed data
-PATCH  /api/resume/:id         -- correct parsed data
-DELETE /api/resume/:id         -- remove a resume from the library
+POST   /api/resume/upload
+GET    /api/resume
+GET    /api/resume/:id
+PATCH  /api/resume/:id
+DELETE /api/resume/:id
 ```
 
 ### Interview
 ```
-POST   /api/interview/start                          -- { resumeId, role, targetCompany } → generates questions, creates session
-GET    /api/interview/:sessionId                      -- fetch session + questions (for resume-on-reload)
-PATCH  /api/interview/:sessionId/answers/:questionId   -- autosave an answer on navigation
-POST   /api/interview/:sessionId/questions/:questionId/run  -- instant Judge0 check for a coding answer
-POST   /api/interview/:sessionId/submit                -- fires 3 parallel grading calls, generates report
+POST   /api/interview/start
+GET    /api/interview/:sessionId
+PATCH  /api/interview/:sessionId/answers/:questionId
+POST   /api/interview/:sessionId/questions/:questionId/run   -- code execution check
+                                                                  (see README known limitations)
+POST   /api/interview/:sessionId/submit
 GET    /api/interview/:sessionId/report
-GET    /api/interview/:sessionId/report/download       -- generates and streams the PDF
 ```
+Note: `/report/download` (PDF export) was removed from scope early in the project — reports are permanently viewable via History instead.
 
 ### History
 ```
-GET    /api/history            -- list all sessions for the logged-in user
-GET    /api/history/:sessionId -- full session + report (same shape as report endpoint)
+GET    /api/history
+GET    /api/history/:sessionId
 ```
 
 ### Report Chatbot
 ```
-POST   /api/report/:sessionId/chat   -- { questionId, message } → scoped follow-up answer
+POST   /api/report/:sessionId/chat
 ```
 
 ### Bookmarks
 ```
-POST   /api/bookmarks           -- { questionId, note }
+POST   /api/bookmarks
 GET    /api/bookmarks
 DELETE /api/bookmarks/:id
 ```
 
-### Dashboard
-```
-GET    /api/dashboard/progress  -- score-over-time data for the trend chart
-```
-
-## Storage (Cloudinary, not Supabase buckets)
+## Storage (Cloudinary)
 ```
 Folder path: resumes/{userId}/{resumeId}.{ext}
-Limit:       5MB per file (matches file-upload-safety requirement in the TRD)
-Renaming:    resumeId is a generated UUID, never the user's original filename
-             (original filename kept separately in resumes.fileName for display)
+Limit:       5MB per file
+Renaming:    resumeId is a generated UUID; original filename kept in resumes.fileName
 ```
-No hard cap on number of resumes per user for v1 — no tiered free/pro limits, since ResuMock has no paid plan. Worth adding a soft cap (e.g., 10 resumes) later if storage becomes a concern, but not required to launch.
+
+## Cross-Origin Deployment Note
+Frontend (Vercel) and backend (Render) are on different domains. Two things were required to make auth cookies work correctly in production:
+1. Cookies set with `httpOnly; secure; sameSite: 'none'` in production
+2. A Vercel rewrite proxy (`frontend/resumock-app/vercel.json`) forwarding `/api/*` requests to the Render backend, so the browser treats API calls as same-origin (avoids third-party cookie blocking, especially in browsers/incognito modes with strict privacy defaults)
