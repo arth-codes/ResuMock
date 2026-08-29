@@ -4,9 +4,11 @@
 
 <img width="1743" height="788" alt="image" src="https://github.com/user-attachments/assets/7da6026a-e77e-4697-85bd-7410e508ee3e" />
 
-An AI-powered mock interview practice platform that generates personalized interview questions from a user's actual resume and target role, runs a realistic timed test (DSA, project-specific, and culture-fit questions), and produces a detailed scored report with a SWOT-style breakdown of strengths and weak points.
+**An AI-powered mock interview practice platform that generates personalized interview questions from a user's actual resume and target role, runs a realistic timed test (DSA, project-specific, and culture-fit questions), and produces a detailed scored report with a SWOT-style breakdown of strengths and weak points.**
+
 
 <img width="1672" height="836" alt="image" src="https://github.com/user-attachments/assets/72bae3ed-e15c-4b3e-8a29-37eb6d4825a0" />
+
 
 ## Live Demo
 - **App:** https://resumock-app.vercel.app
