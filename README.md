@@ -1,6 +1,7 @@
 # ResuMock
 
 **Your resume. Your role. Your mock interview.**
+
 <img width="1743" height="788" alt="image" src="https://github.com/user-attachments/assets/7da6026a-e77e-4697-85bd-7410e508ee3e" />
 
 An AI-powered mock interview practice platform that generates personalized interview questions from a user's actual resume and target role, runs a realistic timed test (DSA, project-specific, and culture-fit questions), and produces a detailed scored report with a SWOT-style breakdown of strengths and weak points.
