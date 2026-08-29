@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '../types';
+import Markdown from './Markdown';
 
 interface AiCoachProps {
   initialMessages?: ChatMessage[];
@@ -138,7 +139,9 @@ export function AiCoach({
                     : 'bg-[var(--color-secondary)]/20 border border-[var(--color-secondary)]/30'
                 }`}
               >
-                {msg.content}
+                {msg.role === 'ai'
+                  ? <Markdown>{String(msg.content)}</Markdown>
+                  : String(msg.content)}
               </div>
               {msg.role === 'user' && (
                 <span className="text-xs font-bold text-[var(--color-secondary-light)] shrink-0 pt-0.5">You:</span>

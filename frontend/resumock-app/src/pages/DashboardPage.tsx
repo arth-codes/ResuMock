@@ -3,6 +3,7 @@ import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { AiCoach } from '../components/ChatWidget';
 import { getCachedUser, getBookmarks, getResumes, getHistory } from '../lib/api';
 import { useState, useEffect, useMemo } from 'react';
+import { toDateKey, dateKeyFromInput, todayKey } from '../lib/date';
 
 const HEATMAP_LEVELS = [
   'bg-[#161b22] border border-[#434935]/30',
@@ -21,26 +22,30 @@ function getHeatmapLevel(count: number): number {
 }
 
 function ActivityHeatmap({ activityData }: { activityData: Record<string, number> }) {
-  const year = 2026;
-  const today = new Date();
-  const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  // # Derive the current year dynamically instead of hard-coding a fixed one so the
+  // # heatmap always covers the year the user is actually practicing in.
+  const now = new Date();
+  const year = now.getFullYear();
+  const todayK = todayKey();
 
   const cells = useMemo(() => {
     const result = [];
     const start = new Date(year, 0, 1);
     const end = new Date(year, 11, 31);
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const key = toDateKey(d);
       const count = activityData[key] || 0;
-      const isFuture = d > today;
-      const isToday = key === todayKey;
+      // # YYYY-MM-DD keys compare lexicographically, so string comparison is a safe
+      // # "is this a future calendar day" check with no per-render Date objects.
+      const isFuture = key > todayK;
+      const isToday = key === todayK;
       const levelIdx = isFuture ? 0 : getHeatmapLevel(count);
-      const dateStr = new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
       const tooltip = isFuture ? `${dateStr}: Upcoming` : count === 0 ? `${dateStr}: No practice` : `${dateStr}: ${count} mock session${count > 1 ? 's' : ''} completed`;
       result.push({ key, levelIdx, isToday, isFuture, tooltip });
     }
     return result;
-  }, [activityData]);
+  }, [activityData, year, todayK]);
 
   const totalSessions = cells.reduce((sum, c) => sum + (activityData[c.key] || 0), 0);
 
@@ -58,7 +63,7 @@ function ActivityHeatmap({ activityData }: { activityData: Record<string, number
       <div className="overflow-x-auto w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="min-w-[680px]">
           <div className="flex justify-between text-[10px] font-semibold text-[var(--color-on-surface-variant)] px-1 pb-1">
-            {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map(m => <span key={m}>{m}</span>)}
+            {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => <span key={m}>{m}</span>)}
           </div>
           <div className="inline-grid grid-rows-7 grid-flow-col gap-1 pb-1">
             {cells.map(({ key, levelIdx, isToday, isFuture, tooltip }) => (
@@ -125,12 +130,12 @@ export default function DashboardPage() {
     getHistory()
       .then((data: any[]) => {
         setSessions(data);
-        // Build activity map: count completed sessions per calendar day
+        // Build activity map: count completed sessions per calendar day,
+        // ignoring entries whose date is missing or unparseable.
         const map: Record<string, number> = {};
         data.forEach((s: any) => {
-          if (!s.date) return;
-          const d = new Date(s.date);
-          const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          const key = dateKeyFromInput(s?.date);
+          if (!key) return;
           map[key] = (map[key] || 0) + 1;
         });
         setActivityData(map);
@@ -214,7 +219,7 @@ export default function DashboardPage() {
               for (let i = 0; i < 365; i++) {
                 const d = new Date(now);
                 d.setDate(d.getDate() - i);
-                const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                 if (activityData[k]) streak++;
                 else if (i > 0) break;
               }

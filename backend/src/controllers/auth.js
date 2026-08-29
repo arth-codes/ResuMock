@@ -13,6 +13,12 @@ const Bookmark = require('../models/bookmark');
 const { deleteResumeFile } = require('../services/cloudinary.service');
 const { sendResetEmail } = require('../services/email.service');
 
+// # Bcrypt cost factor — higher salt rounds slow brute force but are still fast for interactive logins
+const BCRYPT_ROUNDS = 12;
+
+// # Store only a SHA-256 digest of the reset token so a database leak never exposes usable reset links
+const hashResetToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
 const signupSchema = z.object({
   email: z.string().email('Invalid email format'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -50,7 +56,7 @@ exports.signup = async (req, res, next) => {
       return res.status(400).json({ code: 'email_exists', message: 'Email is already registered' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const user = await User.create({ email: normalizedEmail, passwordHash, name });
 
     setAuthCookie(res, user._id);
@@ -158,8 +164,12 @@ exports.changePassword = async (req, res, next) => {
       return res.status(401).json({ code: 'wrong_password', message: 'Current password is incorrect' });
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
-    await User.findByIdAndUpdate(req.user.id, { $set: { passwordHash } });
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await User.findByIdAndUpdate(req.user.id, {
+      $set: { passwordHash },
+      // # Any outstanding reset tokens become invalid once the password changes
+      $unset: { resetPasswordToken: 1, resetPasswordExpires: 1 },
+    });
 
     return res.json({ message: 'Password updated successfully' });
   } catch (err) {
@@ -228,8 +238,8 @@ exports.forgotPassword = async (req, res, next) => {
     }
 
     const token = crypto.randomBytes(32).toString('hex');
-    user.resetPasswordToken = token;
-    user.resetPasswordExpires = Date.now() + 30 * 60 * 1000;
+    user.resetPasswordToken = hashResetToken(token);
+    user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000);
     await user.save();
 
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -251,16 +261,17 @@ exports.resetPassword = async (req, res, next) => {
     }
 
     const { token, password } = parsed.data;
+    // # Look up by the SHA-256 digest; token has never been stored in plaintext
     const user = await User.findOne({
-      resetPasswordToken: token,
-      resetPasswordExpires: { $gt: Date.now() },
+      resetPasswordToken: hashResetToken(token),
+      resetPasswordExpires: { $gt: new Date() },
     });
 
     if (!user) {
       return res.status(400).json({ code: 'invalid_token', message: 'Password reset link is invalid or has expired.' });
     }
 
-    user.passwordHash = await bcrypt.hash(password, 10);
+    user.passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();

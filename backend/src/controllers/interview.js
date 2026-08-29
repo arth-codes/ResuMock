@@ -24,6 +24,12 @@ const VALID_ROLES = [
 
 const TERMINAL = ['submitted', 'expired'];
 
+// # Cap the number of test cases executed per run and the size of each input to
+// # keep sandbox CPU/memory usage bounded for every request.
+const MAX_TEST_CASES = 20;
+const MAX_CASE_INPUT_LENGTH = 8000;
+const MAX_CASE_OUTPUT_LENGTH = 8000;
+
 const startInterviewSchema = z.object({
   resumeId: z.string().min(1, 'Resume ID is required'),
   role: z.enum(VALID_ROLES, { errorMap: () => ({ message: 'Invalid role selected' }) }),
@@ -61,7 +67,6 @@ exports.startSession = async (req, res, next) => {
       return res.status(403).json({ code: 'forbidden', message: 'Access denied' });
     }
 
-    // Call Gemini AI service to infer difficulty and generate question set
     const aiOutput = await generateQuestions(resume.parsedData, role, targetCompany);
 
     const rawQuestions = Array.isArray(aiOutput.questions) ? aiOutput.questions : [];
@@ -90,6 +95,17 @@ exports.startSession = async (req, res, next) => {
       order: index,
       questionText: q.questionText,
       rubric: q.rubric,
+      // # Test cases are produced by the same AI call that writes the question,
+      // # so there is no extra LLM round-trip or latency for code verification.
+      testCases: Array.isArray(q.testCases) && q.testCases.length > 0
+        ? q.testCases
+            .filter((tc) => tc && (tc.input !== undefined || tc.expectedOutput !== undefined))
+            .slice(0, MAX_TEST_CASES)
+            .map((tc) => ({
+              input: String(tc.input ?? ''),
+              expectedOutput: String(tc.expectedOutput ?? ''),
+            }))
+        : undefined,
     }));
 
     const createdQuestions = await Question.insertMany(questionDocs);
@@ -150,7 +166,16 @@ exports.runCode = async (req, res, next) => {
     }
 
     const { languageId, sourceCode, testCases } = parsed.data;
-    const cases = testCases || [];
+
+    // # Prefer the question's own test cases (generated with the question) when the
+    // # client does not supply any. Sanitize to bounded, comparable plain text.
+    const rawCases = Array.isArray(testCases) && testCases.length > 0 ? testCases : (question.testCases || []);
+    const cases = rawCases
+      .slice(0, MAX_TEST_CASES)
+      .map((tc) => ({
+        input: String(tc.input ?? '').slice(0, MAX_CASE_INPUT_LENGTH),
+        expectedOutput: String(tc.expectedOutput ?? '').slice(0, MAX_CASE_OUTPUT_LENGTH),
+      }));
 
     const result = await runTestCases(Number(languageId), sourceCode, cases);
 
@@ -310,7 +335,6 @@ exports.submitSession = async (req, res, next) => {
       }
     }
 
-    // Save calculated timeSpentSeconds to each Answer in database
     for (const ans of answers) {
       const seconds = Math.round(timeSpentMap[ans.questionId.toString()] || 0);
       ans.timeSpentSeconds = seconds;

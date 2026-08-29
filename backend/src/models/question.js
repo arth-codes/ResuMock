@@ -7,6 +7,10 @@ const questionSchema = new Schema({
   order: { type: Number },
   questionText: { type: String, required: true },
   rubric: { type: String },
+  testCases: [new Schema({
+    input: { type: String, default: '' },
+    expectedOutput: { type: String, default: '' },
+  }, { _id: false })],
 });
 
 module.exports = mongoose.model('Question', questionSchema);

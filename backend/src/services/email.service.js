@@ -8,7 +8,13 @@ exports.sendResetEmail = async (toEmail, resetUrl) => {
   const from = process.env.EMAIL_FROM || 'noreply@resumock.com';
 
   if (!user || !pass) {
-    console.warn('Email credentials not configured. Reset link:', resetUrl);
+    // # In development, print the link so the flow can be tested without SMTP credentials.
+    // # Never log the token in production — it is a credential.
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn('Email credentials not configured. Development reset link:', resetUrl);
+    } else {
+      console.warn('Email credentials not configured; skipping password reset email.');
+    }
     return;
   }
 

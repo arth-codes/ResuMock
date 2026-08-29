@@ -16,13 +16,12 @@ exports.createBookmark = async (req, res, next) => {
     }
     const { questionId, note } = parsed.data;
 
-    // Verify the question exists
+    // # Verify the question exists before creating a bookmark that could dangle
     const question = await Question.findById(questionId);
     if (!question) {
       return res.status(404).json({ code: 'not_found', message: 'Question not found' });
     }
 
-    // Check if already bookmarked
     let bookmark = await Bookmark.findOne({ userId: req.user.id, questionId });
     if (bookmark) {
       if (note !== undefined) {

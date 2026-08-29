@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { PasswordInput } from '../components/PasswordInput';
 import { login, signup, forgotPassword } from '../lib/api';
 

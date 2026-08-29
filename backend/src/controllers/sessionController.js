@@ -1,7 +1,7 @@
 const { z } = require('zod');
 const InterviewSession = require('../models/interview_session');
 const Answer = require('../models/answer');
-const { executeCode } = require('../services/judge0Service');
+const { executeCode } = require('../services/judge0.service');
 
 // Terminal statuses — once reached, the session is immutable.
 const TERMINAL = ['submitted', 'expired'];
@@ -108,11 +108,13 @@ exports.submitSession = async (req, res, next) => {
     }
 
     const submittedAt = new Date();
-    const totalTimeSeconds = Math.round((submittedAt - session.startedAt) / 1000);
+    const startedAt = session.startedAt || submittedAt;
+    const totalTimeSeconds = Math.max(0, Math.round((submittedAt - startedAt) / 1000));
 
     await InterviewSession.findByIdAndUpdate(session._id, {
       status: 'submitted',
       submittedAt,
+      startedAt,
       totalTimeSeconds,
     });
 

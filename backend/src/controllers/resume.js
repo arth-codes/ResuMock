@@ -49,17 +49,16 @@ exports.uploadResume = async (req, res, next) => {
       return res.status(400).json({ code: 'invalid_file_type', message: 'Only valid PDF and DOCX files are allowed' });
     }
 
-    // Extract text from the binary buffer
-    const rawText = await extractText(req.file.buffer, fileType);
-
     // # Generate UUID for storage filename to prevent filename collisions and path traversal
     const resumeId = crypto.randomUUID();
 
-    // Upload to Cloudinary and parse text with Gemini in parallel
-    const [uploadResult, parsedData] = await Promise.all([
-      uploadResumeBuffer(req.file.buffer, req.user.id, resumeId, fileType),
-      parseResumeText(rawText),
-    ]);
+    // # Overlap the network-bound Cloudinary upload with the local text extraction
+    // # so storage and extraction run at the same time instead of serially.
+    const uploadPromise = uploadResumeBuffer(req.file.buffer, req.user.id, resumeId, fileType);
+    const rawText = await extractText(req.file.buffer, fileType);
+    const parsedData = await parseWithRetry(rawText);
+
+    const [uploadResult] = await Promise.all([uploadPromise]);
 
     const resume = await Resume.create({
       userId: req.user.id,
@@ -74,6 +73,25 @@ exports.uploadResume = async (req, res, next) => {
     next(err);
   }
 };
+
+// # Retry the AI parse once on transient failures and degrade gracefully to a
+// # text-only fallback so a single model hiccup never forces a re-upload.
+async function parseWithRetry(rawText) {
+  try {
+    return await parseResumeText(rawText);
+  } catch (firstErr) {
+    try {
+      return await parseResumeText(rawText);
+    } catch {
+      return {
+        projects: [],
+        skills: [],
+        experience: [],
+        rawText: (rawText || '').substring(0, 10000),
+      };
+    }
+  }
+}
 
 exports.listResumes = async (req, res, next) => {
   try {
@@ -111,12 +129,12 @@ exports.updateResume = async (req, res, next) => {
 
 exports.deleteResume = async (req, res, next) => {
   try {
-    // Delete file from Cloudinary CDN first
+    // # Delete the Cloudinary file before removing the DB row so a failed CDN
+    // # delete can be retried without an orphaned record
     if (req.resource.cloudinaryPublicId) {
       await deleteResumeFile(req.resource.cloudinaryPublicId);
     }
 
-    // Remove document from MongoDB
     await Resume.findByIdAndDelete(req.params.id);
 
     return res.json({ message: 'Resume deleted successfully' });

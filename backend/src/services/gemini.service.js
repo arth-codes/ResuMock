@@ -35,8 +35,14 @@ ${truncatedText}`;
   const result = await model.generateContent(prompt);
   const responseText = result.response.text();
 
-  const cleanJson = responseText.replace(/^```json\s*|\s*```$/g, '').trim();
-  return JSON.parse(cleanJson);
+  try {
+    const cleanJson = responseText.replace(/^```json\s*|\s*```$/g, '').trim();
+    const parsed = JSON.parse(cleanJson);
+    if (parsed && typeof parsed === 'object') return parsed;
+    throw new Error('Unexpected AI response shape');
+  } catch {
+    return { projects: [], skills: [], experience: [], rawText: truncatedText };
+  }
 };
 
 /**
@@ -58,11 +64,35 @@ exports.generateQuestions = async (resumeParsedData, role, targetCompany) => {
     };
   }
 
+  // # Build a compact resume summary (skills + project titles + role/company pairs).
+  // # Sending the full parsed object bloats the prompt and slows generation; quality
+  // # is unaffected because question generation only needs this surface-level context.
+  const buildResumeSummary = (data = {}) => {
+    const skills = Array.isArray(data.skills) ? data.skills.slice(0, 15) : [];
+    const projects = (Array.isArray(data.projects) ? data.projects : [])
+      .map((p) => {
+        if (typeof p === 'string') return p;
+        return p && p.title ? p.title : '';
+      })
+      .filter(Boolean)
+      .slice(0, 8);
+    const experience = (Array.isArray(data.experience) ? data.experience : [])
+      .map((e) => {
+        if (typeof e === 'string') return e;
+        return e && (e.role || e.company) ? `${e.role || ''} @ ${e.company || ''}`.trim() : '';
+      })
+      .filter(Boolean)
+      .slice(0, 6);
+    return JSON.stringify({ skills, projects, experience });
+  };
+
+  const resumeSummary = buildResumeSummary(resumeParsedData);
+
   // # Single prompt infers company difficulty (easy/medium/hard) AND generates questions to minimize latency and API quota usage
   const prompt = `You are an expert technical interviewer preparing a custom interview session.
 Target Role: ${role}
 Target Company: ${targetCompany}
-Candidate Resume Data: ${JSON.stringify(resumeParsedData || {})}
+Candidate Resume Summary: ${resumeSummary}
 
 Tasks:
 1. Infer difficulty level ('easy', 'medium', or 'hard') based on target company standards.
@@ -70,6 +100,10 @@ Tasks:
    - 2-3 DSA / Coding questions (phase: "dsa")
    - 3-4 Project-specific questions grounded in candidate resume (phase: "project")
    - 2-3 Culture-fit questions (phase: "culture-fit")
+3. For EVERY DSA question, include 2-4 test cases as stdin/stdout pairs. The "input"
+   value is everything the candidate program reads from standard input (values on separate
+   lines). The "expectedOutput" value is the exact text a correct solution must print to
+   standard output. Keep the programs simple: read input, compute, print the output.
 
 Return ONLY a valid JSON object matching this exact schema:
 {
@@ -78,10 +112,14 @@ Return ONLY a valid JSON object matching this exact schema:
     {
       "phase": "dsa" | "project" | "culture-fit",
       "questionText": "Question string",
-      "rubric": "1-2 sentences on what a strong answer covers"
+      "rubric": "1-2 sentences on what a strong answer covers",
+      "testCases": [
+        { "input": "sample input for the candidate program", "expectedOutput": "exact expected output" }
+      ]
     }
   ]
-}`;
+}
+Only DSA questions need the "testCases" key; omit it for project and culture-fit questions.`;
 
   const result = await model.generateContent(prompt);
   const responseText = result.response.text();
@@ -224,9 +262,19 @@ Candidate's Message:
 "${userMessage}"
 
 Provide a constructive, professional, and helpful response addressing the candidate's query. Suggest how they can improve or explain why their answer got the feedback it did.
+
+Formatting rules for your reply (the "reply" value):
+- Structure long answers with clear markdown headings (## and ###) and short paragraphs.
+- Use bullet or numbered lists for steps, trade-offs, or key takeaways.
+- Wrap any code snippets in fenced code blocks with a language tag, e.g. \`\`\`python.
+- Use markdown tables when comparing scenarios (e.g. approach comparison).
+- Use bold text for the most important phrase of each section only.
+- Keep paragraphs short (max 2-3 sentences each) and insert blank lines between blocks.
+- Never emit raw JSON or code fences around the whole reply.
+
 Return ONLY a valid JSON object matching this exact schema:
 {
-  "reply": "Your response string here (you can use markdown/bullet points)"
+  "reply": "Your markdown-formatted response string"
 }`;
 
   const result = await model.generateContent(prompt);

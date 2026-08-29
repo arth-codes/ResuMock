@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { SidebarNav, MobileBottomNav } from '../components/SidebarNav';
 import { ErrorState } from '../components/ErrorState';
 import { getHistory, getCachedUser } from '../lib/api';
@@ -38,21 +38,12 @@ function useFetchSessions() {
 }
 
 export default function HistoryPage() {
-  const [searchParams] = useSearchParams();
-  const isDevPreview = searchParams.get('devPreview') === 'true';
-  const [devState, setDevState] = useState<'populated' | 'empty' | 'error'>('populated');
   const sessionUser = getCachedUser();
 
   const { state: loadState, sessions, retry } = useFetchSessions();
 
-  // Determine which state to render
+  // Automatic state-driven rendering
   const effectiveState: 'loading' | 'populated' | 'empty' | 'error' = (() => {
-    // Dev preview overrides (only visible with ?devPreview=true)
-    if (isDevPreview) {
-      if (devState === 'empty') return 'empty';
-      if (devState === 'error') return 'error';
-    }
-    // Automatic state-driven rendering
     if (loadState === 'loading') return 'loading';
     if (loadState === 'error') return 'error';
     if (sessions.length === 0) return 'empty';
@@ -90,31 +81,6 @@ export default function HistoryPage() {
               <h2 className="text-xl font-bold text-[var(--color-on-surface)]">Past Practice Sessions</h2>
               <p className="text-xs text-[var(--color-on-surface-variant)]">Review full report analytics, SWOT breakdowns, and chatbot history for every past interview.</p>
             </div>
-
-            {/* Dev-only preview toggles — only visible at ?devPreview=true */}
-            {isDevPreview && (
-              <div className="flex items-center gap-1.5 p-1 bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-xl text-xs">
-                <span className="px-2 py-1 text-[10px] font-bold text-amber-400 uppercase">Dev</span>
-                <button
-                  onClick={() => setDevState('populated')}
-                  className={`px-3 py-1.5 rounded-lg font-bold transition-all ${devState === 'populated' ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]' : 'text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'}`}
-                >
-                  Populated
-                </button>
-                <button
-                  onClick={() => setDevState('empty')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${devState === 'empty' ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]' : 'text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'}`}
-                >
-                  Empty
-                </button>
-                <button
-                  onClick={() => setDevState('error')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${devState === 'error' ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]' : 'text-[var(--color-on-surface-variant)] hover:text-[var(--color-on-surface)]'}`}
-                >
-                  Error
-                </button>
-              </div>
-            )}
           </div>
 
           {/* Loading skeleton */}
