@@ -1,20 +1,6 @@
-// Sandboxed Code Execution Service using Piston (https://github.com/engineer-man/piston).
-// Piston executes untrusted code inside an isolated Docker container, so arbitrary
-// code never runs on the backend process itself and no API key is required for a
-// self-hosted instance.
-//
-// Paths to a working sandbox, in order of preference:
-//   1. PISTON_URL  -> your own self-hosted Piston instance (recommended for production)
-//   2. PISTON_URL  -> the public gateway (emkc.org) with a PISTON_API_KEY that has
-//                     been whitelisted authorizes it (the public API stopped being
-//                     anonymous on 2026-02-15).
-// No credentials are hard-coded here.
-
 const PISTON_URL = process.env.PISTON_URL || 'https://emkc.org/api/v2/piston/execute';
 const PISTON_API_KEY = process.env.PISTON_API_KEY || '';
 
-// # Parallel execution of every test case helps latency, but too many in-flight
-// # requests can abuse a shared sandbox. The public API is metered; keep this modest.
 const MAX_CONCURRENT_RUNS = 4;
 
 const mapLanguage = (id) => {
@@ -33,11 +19,6 @@ const mapLanguage = (id) => {
   return mapping[id];
 };
 
-/**
- * Run a single test case in the sandbox and classify the outcome.
- * Returns Piston's compile/run metadata plus a normalized status of
- * Accepted | Compilation Error | Runtime Error | Time Limit Exceeded | Internal Error.
- */
 async function executeCase(languageId, sourceCode, stdin = '') {
   const langInfo = mapLanguage(languageId);
 
@@ -61,10 +42,8 @@ async function executeCase(languageId, sourceCode, stdin = '') {
     stdin,
     compile_timeout: 2000,
     run_timeout: 3000,
-    run_memory_limit: 128 * 1024, // 128 MB in KB as consumed by Piston
+    run_memory_limit: 128 * 1024,
   };
-  // # The public gateway requires the whitelisted token in the request body.
-  // # Self-hosted instances ignore the extra field, so it is safe to always include.
   if (PISTON_API_KEY) body.authorization = PISTON_API_KEY;
 
   try {
@@ -106,12 +85,9 @@ async function executeCase(languageId, sourceCode, stdin = '') {
       stderr,
       status,
       time: typeof run.real_time === 'number' ? run.real_time.toFixed(2) : '0.00',
-      // # Piston reports memory in bytes; normalize to KB so callers can show MB.
       memory: Math.round((run.memory || 0) / 1024),
     };
   } catch (err) {
-    // # Fetch failures and abort timeouts must surface as clean run metadata,
-    // # never crash the request.
     return {
       stdout: '',
       stderr: err.name === 'AbortError' ? 'Execution timed out waiting for the sandbox.' : err.message,
@@ -124,10 +100,6 @@ async function executeCase(languageId, sourceCode, stdin = '') {
   }
 }
 
-/**
- * Run code against an array of test cases, comparing trimmed stdout to the
- * expected output so whitespace differences do not false-negative a solution.
- */
 async function runTestCases(languageId, sourceCode, testCases = []) {
   const runs = [];
   for (let i = 0; i < testCases.length; i += MAX_CONCURRENT_RUNS) {
@@ -174,9 +146,6 @@ async function runTestCases(languageId, sourceCode, testCases = []) {
   };
 }
 
-/**
- * Single-shot execution (no test cases) — used by the legacy sessions API.
- */
 async function executeCode(languageId, sourceCode, stdin = '') {
   const run = await executeCase(languageId, sourceCode, stdin);
   return {

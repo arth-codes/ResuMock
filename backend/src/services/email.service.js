@@ -8,8 +8,6 @@ exports.sendResetEmail = async (toEmail, resetUrl) => {
   const from = process.env.EMAIL_FROM || 'noreply@resumock.com';
 
   if (!user || !pass) {
-    // # In development, print the link so the flow can be tested without SMTP credentials.
-    // # Never log the token in production — it is a credential.
     if (process.env.NODE_ENV !== 'production') {
       console.warn('Email credentials not configured. Development reset link:', resetUrl);
     } else {
@@ -22,13 +20,10 @@ exports.sendResetEmail = async (toEmail, resetUrl) => {
     host,
     port,
     secure: port === 465,
-    auth: {
-      user,
-      pass,
-    },
+    auth: { user, pass },
   });
 
-  const mailOptions = {
+  await transporter.sendMail({
     from,
     to: toEmail,
     subject: 'ResuMock - Password Reset Request',
@@ -40,7 +35,5 @@ exports.sendResetEmail = async (toEmail, resetUrl) => {
       <p>${resetUrl}</p>
       <p>If you did not request this, you can ignore this email.</p>
     `,
-  };
-
-  await transporter.sendMail(mailOptions);
+  });
 };

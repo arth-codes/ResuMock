@@ -7,7 +7,6 @@ const createBookmarkSchema = z.object({
   note: z.string().optional(),
 });
 
-/** POST /api/bookmarks — create a new bookmark */
 exports.createBookmark = async (req, res, next) => {
   try {
     const parsed = createBookmarkSchema.safeParse(req.body);
@@ -16,7 +15,6 @@ exports.createBookmark = async (req, res, next) => {
     }
     const { questionId, note } = parsed.data;
 
-    // # Verify the question exists before creating a bookmark that could dangle
     const question = await Question.findById(questionId);
     if (!question) {
       return res.status(404).json({ code: 'not_found', message: 'Question not found' });
@@ -43,7 +41,6 @@ exports.createBookmark = async (req, res, next) => {
   }
 };
 
-/** GET /api/bookmarks — retrieve all bookmarks for the user */
 exports.getBookmarks = async (req, res, next) => {
   try {
     const bookmarks = await Bookmark.find({ userId: req.user.id }).populate('questionId');
@@ -53,10 +50,8 @@ exports.getBookmarks = async (req, res, next) => {
   }
 };
 
-/** DELETE /api/bookmarks/:id — delete a bookmark */
 exports.deleteBookmark = async (req, res, next) => {
   try {
-    // req.resource is pre-loaded and ownership-checked by requireOwnership(Bookmark, 'id')
     await req.resource.deleteOne();
     return res.json({ message: 'Bookmark deleted' });
   } catch (err) {

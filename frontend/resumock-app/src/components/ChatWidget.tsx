@@ -7,7 +7,6 @@ interface AiCoachProps {
   placeholder?: string;
   title?: string;
   titleIcon?: string;
-  /** When supplied, called with the user's message; the resolved string is shown as the AI reply. */
   onSend?: (text: string) => Promise<string>;
 }
 
@@ -28,7 +27,6 @@ export function AiCoach({
     if (open) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping, open]);
 
-  // Prevent body scroll when overlay is open on mobile
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';
@@ -52,7 +50,6 @@ export function AiCoach({
       if (onSend) {
         reply = await onSend(text);
       } else {
-        // Fallback mock for contexts without a real backend handler
         await new Promise(r => setTimeout(r, 1200));
         reply = `Great question about "${text.slice(0, 60)}${text.length > 60 ? '...' : ''}". In a real session, our AI would provide contextual feedback scoped to this report's questions and your specific answers.`;
       }
@@ -66,7 +63,6 @@ export function AiCoach({
 
   return (
     <>
-      {/* Floating Action Button */}
       <button
         onClick={() => setOpen(prev => !prev)}
         title={open ? 'Close AI Coach' : 'Open AI Coach'}
@@ -79,7 +75,6 @@ export function AiCoach({
         </span>
       </button>
 
-      {/* Backdrop — visible on both mobile & desktop when panel is open */}
       {open && (
         <div
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
@@ -87,20 +82,16 @@ export function AiCoach({
         />
       )}
 
-      {/* Panel — desktop: right-side sliding drawer; mobile: near-full-screen overlay modal */}
       <div
         className={`
           fixed z-50 transition-all duration-300 ease-in-out
           flex flex-col
           bg-[var(--color-surface-high)] border border-[var(--color-secondary)]/30 shadow-2xl
           ${open ? 'opacity-100 translate-x-0 pointer-events-auto' : 'opacity-0 translate-x-full pointer-events-none'}
-          /* Mobile: overlay modal with margins */ 
           inset-x-3 top-14 bottom-20 rounded-2xl
-          /* Desktop override: right-side drawer */
           md:inset-x-auto md:top-0 md:bottom-0 md:right-0 md:w-[360px] md:rounded-none md:rounded-l-2xl md:border-y-0 md:border-r-0
         `}
       >
-        {/* Panel Header */}
         <div className="flex items-center justify-between px-4 py-3.5 border-b border-[var(--color-outline-variant)]/40 shrink-0 bg-[var(--color-surface-highest)] rounded-t-2xl md:rounded-tl-2xl md:rounded-tr-none">
           <div className="flex items-center gap-2 text-[var(--color-secondary-light)]">
             <span className="material-symbols-outlined text-xl">{titleIcon}</span>
@@ -115,7 +106,6 @@ export function AiCoach({
           </button>
         </div>
 
-        {/* Messages Thread */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {messages.length === 0 && (
             <div className="flex flex-col items-center justify-center h-full gap-3 py-8 text-center">
@@ -162,7 +152,6 @@ export function AiCoach({
           <div ref={bottomRef} />
         </div>
 
-        {/* Input Form */}
         <form onSubmit={handleSubmit} className="flex gap-2 p-3 border-t border-[var(--color-outline-variant)]/40 shrink-0 bg-[var(--color-surface-high)]">
           <input
             type="text"
@@ -184,12 +173,10 @@ export function AiCoach({
   );
 }
 
-// Legacy ChatWidget — kept for backward compat, now wraps AiCoach
 export function ChatWidget(props: AiCoachProps) {
   return <AiCoach {...props} />;
 }
 
-// Legacy FloatingChatButton — no longer standalone; kept to avoid import errors
 export function FloatingChatButton({ onClick }: { onClick?: () => void }) {
   return (
     <button

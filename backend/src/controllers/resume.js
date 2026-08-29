@@ -7,17 +7,13 @@ const { parseResumeText } = require('../services/gemini.service');
 
 const { z } = require('zod');
 
-// Detect file type using magic bytes to prevent renamed malicious uploads
 const detectFileType = (buffer) => {
   if (!buffer || buffer.length < 4) return null;
-  // %PDF (0x25, 0x50, 0x44, 0x46)
   if (buffer[0] === 0x25 && buffer[1] === 0x50 && buffer[2] === 0x44 && buffer[3] === 0x46) return 'pdf';
-  // PK\x03\x04 (0x50, 0x4B, 0x03, 0x04) - Zip container for DOCX
   if (buffer[0] === 0x50 && buffer[1] === 0x4B && buffer[2] === 0x03 && buffer[3] === 0x04) return 'docx';
   return null;
 };
 
-// Extract plain text from PDF or DOCX buffer
 const extractText = async (buffer, fileType) => {
   if (fileType === 'pdf') {
     if (typeof pdfParseModule === 'function') {
@@ -36,24 +32,19 @@ const extractText = async (buffer, fileType) => {
   throw new Error('Unsupported file format');
 };
 
-
 exports.uploadResume = async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(400).json({ code: 'validation_error', message: 'Please upload a resume file' });
     }
 
-    // # Validate magic bytes signature to ensure actual file type matches PDF/DOCX
     const fileType = detectFileType(req.file.buffer);
     if (!fileType) {
       return res.status(400).json({ code: 'invalid_file_type', message: 'Only valid PDF and DOCX files are allowed' });
     }
 
-    // # Generate UUID for storage filename to prevent filename collisions and path traversal
     const resumeId = crypto.randomUUID();
 
-    // # Overlap the network-bound Cloudinary upload with the local text extraction
-    // # so storage and extraction run at the same time instead of serially.
     const uploadPromise = uploadResumeBuffer(req.file.buffer, req.user.id, resumeId, fileType);
     const rawText = await extractText(req.file.buffer, fileType);
     const parsedData = await parseWithRetry(rawText);
@@ -62,7 +53,7 @@ exports.uploadResume = async (req, res, next) => {
 
     const resume = await Resume.create({
       userId: req.user.id,
-      fileName: req.file.originalname, // Original filename kept for display only
+      fileName: req.file.originalname,
       cloudinaryUrl: uploadResult.url,
       cloudinaryPublicId: uploadResult.publicId,
       parsedData,
@@ -74,8 +65,6 @@ exports.uploadResume = async (req, res, next) => {
   }
 };
 
-// # Retry the AI parse once on transient failures and degrade gracefully to a
-// # text-only fallback so a single model hiccup never forces a re-upload.
 async function parseWithRetry(rawText) {
   try {
     return await parseResumeText(rawText);
@@ -103,7 +92,6 @@ exports.listResumes = async (req, res, next) => {
 };
 
 exports.getResume = async (req, res) => {
-  // req.resource is pre-loaded and ownership-verified by requireOwnership middleware
   return res.json({ resume: req.resource });
 };
 
@@ -129,8 +117,6 @@ exports.updateResume = async (req, res, next) => {
 
 exports.deleteResume = async (req, res, next) => {
   try {
-    // # Delete the Cloudinary file before removing the DB row so a failed CDN
-    // # delete can be retried without an orphaned record
     if (req.resource.cloudinaryPublicId) {
       await deleteResumeFile(req.resource.cloudinaryPublicId);
     }

@@ -7,10 +7,7 @@ const interviewSessionSchema = new Schema({
   role: { type: String, required: true },
   targetCompany: { type: String },
   difficulty: { type: String, enum: ['easy', 'medium', 'hard'] },
-  // 'active' is the live test state; 'submitted'/'expired' are terminal — no further edits allowed
   status: { type: String, enum: ['in-progress', 'completed', 'active', 'submitted', 'expired'], default: 'in-progress' },
-  // # Default ensures every session has a usable date even if an old code path
-  // # forgets to set it explicitly (drives the activity heatmap and history).
   startedAt: { type: Date, default: Date.now },
   submittedAt: { type: Date },
   totalTimeSeconds: { type: Number },

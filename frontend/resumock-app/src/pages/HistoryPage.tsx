@@ -42,7 +42,6 @@ export default function HistoryPage() {
 
   const { state: loadState, sessions, retry } = useFetchSessions();
 
-  // Automatic state-driven rendering
   const effectiveState: 'loading' | 'populated' | 'empty' | 'error' = (() => {
     if (loadState === 'loading') return 'loading';
     if (loadState === 'error') return 'error';
@@ -52,11 +51,9 @@ export default function HistoryPage() {
 
   return (
     <div className="flex min-h-screen bg-[var(--color-surface)] text-[var(--color-on-surface)]">
-      {/* Fix #6: No sidebarContent (Quick Prep card removed from History page) */}
       <SidebarNav />
 
       <main className="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
-        {/* Top Header — with uniform user profile badge (Fix #8) */}
         <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-outline-variant)]/40 px-5 py-3 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-[var(--color-primary)] uppercase tracking-wider">Candidate Portal</span>
@@ -74,7 +71,6 @@ export default function HistoryPage() {
           </div>
         </header>
 
-        {/* Main History Workspace */}
         <div className="p-5 lg:p-6 max-w-6xl mx-auto w-full space-y-6">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
@@ -83,7 +79,6 @@ export default function HistoryPage() {
             </div>
           </div>
 
-          {/* Loading skeleton */}
           {effectiveState === 'loading' && (
             <div className="space-y-3">
               {[1, 2, 3].map(i => (
@@ -92,7 +87,6 @@ export default function HistoryPage() {
             </div>
           )}
 
-          {/* Populated Table */}
           {effectiveState === 'populated' && (
             <div className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
@@ -166,12 +160,10 @@ export default function HistoryPage() {
             </div>
           )}
 
-          {/* Auto-rendered Empty History State */}
           {effectiveState === 'empty' && (
             <ErrorState type="empty-history" />
           )}
 
-          {/* Auto-rendered Network Error State */}
           {effectiveState === 'error' && (
             <div className="space-y-4">
               <ErrorState

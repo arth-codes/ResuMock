@@ -24,8 +24,6 @@ const VALID_ROLES = [
 
 const TERMINAL = ['submitted', 'expired'];
 
-// # Cap the number of test cases executed per run and the size of each input to
-// # keep sandbox CPU/memory usage bounded for every request.
 const MAX_TEST_CASES = 20;
 const MAX_CASE_INPUT_LENGTH = 8000;
 const MAX_CASE_OUTPUT_LENGTH = 8000;
@@ -61,7 +59,6 @@ exports.startSession = async (req, res, next) => {
 
     const { resumeId, role, targetCompany } = parsed.data;
 
-    // Verify resume belongs to the logged-in user
     const resume = await Resume.findOne({ _id: resumeId, userId: req.user.id });
     if (!resume) {
       return res.status(403).json({ code: 'forbidden', message: 'Access denied' });
@@ -71,7 +68,6 @@ exports.startSession = async (req, res, next) => {
 
     const rawQuestions = Array.isArray(aiOutput.questions) ? aiOutput.questions : [];
 
-    // # Group and order questions (DSA first, project second, culture-fit third) to maintain standard test section ordering (0-9)
     const dsaQuestions = rawQuestions.filter((q) => q.phase === 'dsa');
     const projectQuestions = rawQuestions.filter((q) => q.phase === 'project');
     const cultureQuestions = rawQuestions.filter((q) => q.phase === 'culture-fit');
@@ -95,8 +91,6 @@ exports.startSession = async (req, res, next) => {
       order: index,
       questionText: q.questionText,
       rubric: q.rubric,
-      // # Test cases are produced by the same AI call that writes the question,
-      // # so there is no extra LLM round-trip or latency for code verification.
       testCases: Array.isArray(q.testCases) && q.testCases.length > 0
         ? q.testCases
             .filter((tc) => tc && (tc.input !== undefined || tc.expectedOutput !== undefined))
@@ -119,10 +113,8 @@ exports.startSession = async (req, res, next) => {
   }
 };
 
-/** GET /api/interview/:sessionId — session + questions + any saved answers so the frontend can resume mid-test */
 exports.getSession = async (req, res, next) => {
   try {
-    // req.resource is pre-loaded and ownership-checked by requireOwnership(InterviewSession, 'sessionId')
     const [questions, answers] = await Promise.all([
       Question.find({ sessionId: req.resource._id }).sort({ order: 1 }),
       Answer.find({ sessionId: req.resource._id }),
@@ -133,19 +125,14 @@ exports.getSession = async (req, res, next) => {
   }
 };
 
-/** POST /api/interview/:sessionId/questions/:questionId/run
- *  Runs user code against the question's test cases via Judge0.
- *  Only valid for DSA-phase questions — there is nothing to execute for text answers.
- */
 exports.runCode = async (req, res, next) => {
   try {
-    const session = req.resource; // pre-loaded by requireOwnership
+    const session = req.resource;
 
     if (TERMINAL.includes(session.status)) {
       return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
     }
 
-    // Confirm the question belongs to this session and is DSA phase
     const question = await Question.findOne({
       _id: req.params.questionId,
       sessionId: session._id,
@@ -155,7 +142,6 @@ exports.runCode = async (req, res, next) => {
       return res.status(404).json({ code: 'not_found', message: 'Question not found in this session' });
     }
 
-    // # Gate on DSA phase only — project/culture-fit answers are plain text, not executable code
     if (question.phase !== 'dsa') {
       return res.status(400).json({ code: 'invalid_phase', message: 'Code execution is only available for DSA questions' });
     }
@@ -167,8 +153,6 @@ exports.runCode = async (req, res, next) => {
 
     const { languageId, sourceCode, testCases } = parsed.data;
 
-    // # Prefer the question's own test cases (generated with the question) when the
-    // # client does not supply any. Sanitize to bounded, comparable plain text.
     const rawCases = Array.isArray(testCases) && testCases.length > 0 ? testCases : (question.testCases || []);
     const cases = rawCases
       .slice(0, MAX_TEST_CASES)
@@ -179,7 +163,6 @@ exports.runCode = async (req, res, next) => {
 
     const result = await runTestCases(Number(languageId), sourceCode, cases);
 
-    // Persist the latest run result so the grader (3f) can access it without re-running
     await Answer.findOneAndUpdate(
       { questionId: question._id, sessionId: session._id },
       { $set: { submittedText: sourceCode, judge0Result: result } },
@@ -192,15 +175,6 @@ exports.runCode = async (req, res, next) => {
   }
 };
 
-/** PATCH /api/interview/:sessionId/answers/:questionId
- *  Upserts the answer for a single question. Also appends a timestamp to
- *  navigationLog on every call — this is how we compute time-per-question later
- *  without needing a per-question timer running on the server.
- *
- *  pasteFlag detection lives on the frontend (clipboard events), not here.
- *  The backend just persists whatever the frontend reports — keeps detection
- *  logic in one place and avoids server-side heuristics that would need tuning.
- */
 exports.upsertAnswer = async (req, res, next) => {
   try {
     const session = req.resource;
@@ -216,7 +190,6 @@ exports.upsertAnswer = async (req, res, next) => {
     }
     const { submittedText, pasteFlag } = parsed.data;
 
-    // Verify the question actually belongs to this session before writing
     const question = await Question.findOne({ _id: questionId, sessionId: session._id });
     if (!question) {
       return res.status(404).json({ code: 'not_found', message: 'Question not found in this session' });
@@ -226,15 +199,9 @@ exports.upsertAnswer = async (req, res, next) => {
 
     const update = {
       $set: { submittedText: submittedText ?? '' },
-      // Append a timestamp entry every time the answer is saved.
-      // The array of timestamps = navigation log; diff between entries gives dwell time per question.
-      // No separate per-question timer needed — the log is the timer.
       $push: { navigationLog: now },
     };
 
-    // Only set pasteFlag when the client reports true — never write false.
-    // Once a paste is detected and flagged, no later save can un-flag it.
-    // The frontend is the only source of clipboard truth; we just persist it.
     if (pasteFlag === true) {
       update.$set.pasteFlag = true;
     }
@@ -251,19 +218,16 @@ exports.upsertAnswer = async (req, res, next) => {
   }
 };
 
-/** Helper to wrap a function with a single retry strategy */
 async function callWithRetry(fn, ...args) {
   try {
     return await fn(...args);
   } catch (err) {
     console.warn(`Gemini call failed: ${err.message}. Retrying once...`);
-    // Wait 1 second before retrying
     await new Promise((resolve) => setTimeout(resolve, 1000));
     return await fn(...args);
   }
 }
 
-/** Helper to truncate question text for the frontend breakdown list */
 function getQuestionTitle(text) {
   if (!text) return 'Question';
   const firstLine = text.split('\n')[0].trim();
@@ -271,15 +235,10 @@ function getQuestionTitle(text) {
   return firstSentence.length > 60 ? firstSentence.substring(0, 57) + '...' : firstSentence;
 }
 
-/** POST /api/interview/:sessionId/submit
- *  Submits the test, fires 3 parallel grading calls via Promise.all,
- *  saves PhaseGrades, generates SWOT report, and returns the report.
- */
 exports.submitSession = async (req, res, next) => {
   try {
-    const session = req.resource; // Pre-loaded by requireOwnership
+    const session = req.resource;
 
-    // No re-grading allowed if already completed
     if (session.status === 'completed') {
       const existingReport = await Report.findOne({ sessionId: session._id });
       if (existingReport) {
@@ -289,19 +248,15 @@ exports.submitSession = async (req, res, next) => {
     }
 
     const submittedAt = new Date();
-    // Compute total test duration
-    const totalTimeSeconds = session.startedAt 
-      ? Math.round((submittedAt - session.startedAt) / 1000) 
+    const totalTimeSeconds = session.startedAt
+      ? Math.round((submittedAt - session.startedAt) / 1000)
       : 0;
 
-    // Fetch all questions and candidate answers for this session
     const [questions, answers] = await Promise.all([
       Question.find({ sessionId: session._id }),
       Answer.find({ sessionId: session._id }),
     ]);
 
-    // 1. Calculate time spent per question using navigation timeline
-    // Sort all questions by order to know the start question
     const sortedQuestions = [...questions].sort((a, b) => a.order - b.order);
     const firstQuestionId = sortedQuestions[0]?._id.toString();
 
@@ -318,7 +273,6 @@ exports.submitSession = async (req, res, next) => {
       }
     }
 
-    // Sort navigation logs chronologically
     logs.sort((a, b) => a.time - b.time);
 
     const timeSpentMap = {};
@@ -341,13 +295,10 @@ exports.submitSession = async (req, res, next) => {
       await ans.save();
     }
 
-    // Group questions by phase
     const dsaQuestions = questions.filter(q => q.phase === 'dsa');
     const projectQuestions = questions.filter(q => q.phase === 'project');
     const cultureQuestions = questions.filter(q => q.phase === 'culture-fit');
 
-    // 2. Fire 3 AI grading calls in PARALLEL using Promise.all to minimize latency.
-    // Wrap with retry wrapper to handle temporary API rate limits or failures.
     let dsaGrade, projectGrade, cultureGrade;
     try {
       [dsaGrade, projectGrade, cultureGrade] = await Promise.all([
@@ -356,14 +307,12 @@ exports.submitSession = async (req, res, next) => {
         callWithRetry(gradePhase, 'culture-fit', cultureQuestions, answers),
       ]);
     } catch (err) {
-      // Handle the partial failure case cleanly by failing the overall request if retries exhaust
       const gradingError = new Error('AI grading failed or timed out. Please try submitting again.');
       gradingError.statusCode = 502;
       gradingError.code = 'grading_failed';
       throw gradingError;
     }
 
-    // 3. Save each phase result as its own PhaseGrade document
     const savePhaseGrade = async (phase, gradeObj) => {
       return await PhaseGrade.findOneAndUpdate(
         { sessionId: session._id, phase },
@@ -382,13 +331,12 @@ exports.submitSession = async (req, res, next) => {
       );
     };
 
-    const [dsaPG, projectPG, culturePG] = await Promise.all([
+    await Promise.all([
       savePhaseGrade('dsa', dsaGrade),
       savePhaseGrade('project', projectGrade),
       savePhaseGrade('culture-fit', cultureGrade),
     ]);
 
-    // 4. Aggregate the overallScore: average score of all questions across all 3 phases
     const allGrades = [
       ...dsaGrade.questions,
       ...projectGrade.questions,
@@ -397,7 +345,6 @@ exports.submitSession = async (req, res, next) => {
     const totalScore = allGrades.reduce((sum, g) => sum + (g.score || 0), 0);
     const overallScore = allGrades.length > 0 ? Math.round(totalScore / allGrades.length) : 0;
 
-    // 5. Build SWOT inputs to give context to our 4th SWOT call
     const swotInput = [
       {
         phase: 'dsa',
@@ -442,7 +389,6 @@ exports.submitSession = async (req, res, next) => {
 
     const swotResult = await callWithRetry(generateSwotSummary, session.role, session.targetCompany, swotInput);
 
-    // 6. Build the perQuestionBreakdown array
     const perQuestionBreakdown = questions.map((q) => {
       const ans = answers.find(a => a.questionId.toString() === q._id.toString());
       let phaseGrade;
@@ -469,7 +415,6 @@ exports.submitSession = async (req, res, next) => {
       };
     });
 
-    // 7. Extract integrityFlags (reads from already-stored pasteFlag field)
     const integrityFlags = [];
     for (const ans of answers) {
       if (ans.pasteFlag) {
@@ -481,7 +426,6 @@ exports.submitSession = async (req, res, next) => {
       }
     }
 
-    // 8. Create and persist Report document
     const report = await Report.findOneAndUpdate(
       { sessionId: session._id },
       {
@@ -497,7 +441,6 @@ exports.submitSession = async (req, res, next) => {
       { upsert: true, new: true }
     );
 
-    // 9. Transition session status to completed
     session.status = 'completed';
     session.submittedAt = submittedAt;
     session.totalTimeSeconds = totalTimeSeconds;
@@ -509,12 +452,9 @@ exports.submitSession = async (req, res, next) => {
   }
 };
 
-/** GET /api/interview/:sessionId/report
- *  Retrieves the finalized report for a session.
- */
 exports.getReport = async (req, res, next) => {
   try {
-    const session = req.resource; // Pre-loaded by requireOwnership
+    const session = req.resource;
     const report = await Report.findOne({ sessionId: session._id });
     if (!report) {
       return res.status(404).json({ code: 'not_found', message: 'Report not found' });
@@ -525,23 +465,20 @@ exports.getReport = async (req, res, next) => {
   }
 };
 
-/** POST /api/interview/:sessionId/chat — follow-up chatbot for a specific question */
 exports.chatFeedback = async (req, res, next) => {
   try {
-    const session = req.resource; // Pre-loaded by requireOwnership
+    const session = req.resource;
     const parsed = chatFeedbackSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({ code: 'validation_error', message: parsed.error.errors[0].message });
     }
     const { questionId, message } = parsed.data;
 
-    // Verify question belongs to this session
     const question = await Question.findOne({ _id: questionId, sessionId: session._id });
     if (!question) {
       return res.status(404).json({ code: 'not_found', message: 'Question not found in this session' });
     }
 
-    // Retrieve candidate answer and evaluator's feedback
     const [answer, report] = await Promise.all([
       Answer.findOne({ questionId, sessionId: session._id }),
       Report.findOne({ sessionId: session._id }),

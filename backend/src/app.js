@@ -14,17 +14,19 @@ const sessionRoutes = require('./routes/session');
 const historyRoutes = require('./routes/history');
 const bookmarkRoutes = require('./routes/bookmarks');
 
-
 const app = express();
 
-// Middleware
+const isProd = process.env.NODE_ENV === 'production';
+
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL, credentials: true }));
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+}));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 app.use(express.json());
 app.use(cookieParser());
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/resume', resumeRoutes);
 app.use('/api/interview', interviewRoutes);
@@ -32,13 +34,10 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/history', historyRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 
-// Test route
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// Global error handler (must be after routes)
 app.use(errorHandler);
 
 module.exports = app;
-

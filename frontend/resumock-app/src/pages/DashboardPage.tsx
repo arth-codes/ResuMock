@@ -21,9 +21,11 @@ function getHeatmapLevel(count: number): number {
   return 1;
 }
 
+const CELL_SIZE = 10;
+const CELL_GAP = 4;
+const COL_WIDTH = CELL_SIZE + CELL_GAP;
+
 function ActivityHeatmap({ activityData }: { activityData: Record<string, number> }) {
-  // # Derive the current year dynamically instead of hard-coding a fixed one so the
-  // # heatmap always covers the year the user is actually practicing in.
   const now = new Date();
   const year = now.getFullYear();
   const todayK = todayKey();
@@ -35,8 +37,6 @@ function ActivityHeatmap({ activityData }: { activityData: Record<string, number
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
       const key = toDateKey(d);
       const count = activityData[key] || 0;
-      // # YYYY-MM-DD keys compare lexicographically, so string comparison is a safe
-      // # "is this a future calendar day" check with no per-render Date objects.
       const isFuture = key > todayK;
       const isToday = key === todayK;
       const levelIdx = isFuture ? 0 : getHeatmapLevel(count);
@@ -46,6 +46,18 @@ function ActivityHeatmap({ activityData }: { activityData: Record<string, number
     }
     return result;
   }, [activityData, year, todayK]);
+
+  const monthLabels = useMemo(() => {
+    const jan1 = new Date(year, 0, 1);
+    const jan1Dow = jan1.getDay();
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return MONTH_NAMES.map((label, m) => {
+      const firstOfMonth = new Date(year, m, 1);
+      const dayIndex = Math.round((firstOfMonth.getTime() - jan1.getTime()) / 86400000);
+      const col = Math.floor((dayIndex + jan1Dow) / 7);
+      return { label, left: col * COL_WIDTH };
+    });
+  }, [year]);
 
   const totalSessions = cells.reduce((sum, c) => sum + (activityData[c.key] || 0), 0);
 
@@ -59,11 +71,18 @@ function ActivityHeatmap({ activityData }: { activityData: Record<string, number
         <span className="text-[11px] text-[var(--color-on-surface-variant)]">{totalSessions} practice sessions in {year}</span>
       </div>
 
-      {/* Scrollable heatmap container — only this scrolls horizontally on mobile */}
       <div className="overflow-x-auto w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="min-w-[680px]">
-          <div className="flex justify-between text-[10px] font-semibold text-[var(--color-on-surface-variant)] px-1 pb-1">
-            {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => <span key={m}>{m}</span>)}
+          <div className="relative h-4 mb-1">
+            {monthLabels.map(({ label, left }) => (
+              <span
+                key={label}
+                className="absolute text-[10px] font-semibold text-[var(--color-on-surface-variant)]"
+                style={{ left }}
+              >
+                {label}
+              </span>
+            ))}
           </div>
           <div className="inline-grid grid-rows-7 grid-flow-col gap-1 pb-1">
             {cells.map(({ key, levelIdx, isToday, isFuture, tooltip }) => (
@@ -118,20 +137,18 @@ export default function DashboardPage() {
   useEffect(() => {
     getBookmarks()
       .then(data => setBookmarks(data))
-      .catch(() => { /* silently ignore; bookmarks widget is non-critical */ });
+      .catch(() => {});
 
     getResumes()
       .then(data => {
         const resumes: any[] = data.resumes ?? [];
         setActiveResume(resumes.find(r => r.isActive) || resumes[0] || null);
       })
-      .catch(() => { /* non-critical; widget shows placeholder */ });
+      .catch(() => {});
 
     getHistory()
       .then((data: any[]) => {
         setSessions(data);
-        // Build activity map: count completed sessions per calendar day,
-        // ignoring entries whose date is missing or unparseable.
         const map: Record<string, number> = {};
         data.forEach((s: any) => {
           const key = dateKeyFromInput(s?.date);
@@ -140,14 +157,14 @@ export default function DashboardPage() {
         });
         setActivityData(map);
       })
-      .catch(() => { /* non-critical; heatmap just shows empty */ });
+      .catch(() => {});
   }, []);
+
   return (
     <div className="flex min-h-screen bg-[var(--color-surface)]">
       <SidebarNav />
 
       <main className="md:ml-16 lg:ml-56 flex-1 flex flex-col min-w-0 pb-16 md:pb-6">
-        {/* Top Header */}
         <header className="sticky top-0 z-30 bg-[var(--color-surface)]/90 backdrop-blur-md border-b border-[var(--color-outline-variant)]/40 px-5 py-3 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-[var(--color-primary)] uppercase tracking-wider">Candidate Portal</span>
@@ -159,9 +176,7 @@ export default function DashboardPage() {
           </Link>
         </header>
 
-        {/* Dashboard Content */}
         <div className="p-5 lg:p-6 max-w-6xl mx-auto w-full space-y-5">
-          {/* Hero Action Banner */}
           <div className="relative overflow-hidden rounded-2xl bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] p-6 lg:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-xl">
             <div className="space-y-2.5 max-w-xl">
               <span className="inline-flex px-2.5 py-0.5 bg-[var(--color-primary)]/15 text-[var(--color-primary)] rounded-full text-[10px] font-bold uppercase tracking-wider border border-[var(--color-primary)]/30">
@@ -183,9 +198,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Metrics Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Active Resume Card */}
             <div className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-[var(--color-primary)]/40 transition-all">
               <div className="flex items-center justify-between">
                 <div className="w-8 h-8 rounded-lg bg-[var(--color-secondary)]/20 text-[var(--color-secondary-light)] flex items-center justify-center">
@@ -211,9 +224,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Streak Card — computed from real session data */}
             {(() => {
-              // Calculate streak: consecutive days (up to today) that have at least one session
               let streak = 0;
               const now = new Date();
               for (let i = 0; i < 365; i++) {
@@ -240,7 +251,6 @@ export default function DashboardPage() {
               );
             })()}
 
-            {/* Average Score Card — computed from real session history */}
             {(() => {
               const completed = sessions.filter(s => s.status === 'completed' && s.overallScore != null);
               const avg = completed.length > 0
@@ -275,12 +285,9 @@ export default function DashboardPage() {
             })()}
           </div>
 
-          {/* Activity Heatmap */}
           <ActivityHeatmap activityData={activityData} />
 
-          {/* AI Recommendation + Flagged Questions */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* AI Recommendation */}
             <div className="lg:col-span-2 bg-[var(--color-surface-high)] border border-[var(--color-outline-variant)] rounded-2xl p-5 flex flex-col justify-between space-y-3 relative overflow-hidden">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -311,7 +318,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Bookmarked / Flagged Questions */}
             <div className="bg-[var(--color-surface-container)] border border-[var(--color-outline-variant)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-[10px] font-semibold text-[var(--color-on-surface-variant)] uppercase tracking-wider">Flagged Questions</h3>
@@ -346,10 +352,8 @@ export default function DashboardPage() {
         <AppFooter />
       </main>
 
-      {/* AI Coach — pre-test assistant, desktop drawer / mobile overlay */}
       <AiCoach title="AI Pre-Test Assistant" titleIcon="bolt" />
       <MobileBottomNav />
-
     </div>
   );
 }

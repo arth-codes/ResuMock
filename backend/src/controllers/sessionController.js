@@ -3,7 +3,6 @@ const InterviewSession = require('../models/interview_session');
 const Answer = require('../models/answer');
 const { executeCode } = require('../services/judge0.service');
 
-// Terminal statuses — once reached, the session is immutable.
 const TERMINAL = ['submitted', 'expired'];
 
 const saveAnswersSchema = z.object({
@@ -20,7 +19,6 @@ const executeAnswerSchema = z.object({
   stdin: z.string().optional(),
 });
 
-/** GET /api/sessions/:id — fetch session + answers (pre-loaded by requireOwnership) */
 exports.getSession = async (req, res, next) => {
   try {
     const answers = await Answer.find({ sessionId: req.resource._id });
@@ -30,12 +28,10 @@ exports.getSession = async (req, res, next) => {
   }
 };
 
-/** PUT /api/sessions/:id/save — auto-save one or more answers while test is live */
 exports.saveAnswers = async (req, res, next) => {
   try {
     const session = req.resource;
 
-    // Prevent writes once the session has ended — no silent data loss.
     if (TERMINAL.includes(session.status)) {
       return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
     }
@@ -47,7 +43,6 @@ exports.saveAnswers = async (req, res, next) => {
 
     const { answers } = parsed.data;
 
-    // Upsert each answer by questionId — idempotent so retries are safe.
     const ops = answers.map(({ questionId, submittedText }) => ({
       updateOne: {
         filter: { questionId, sessionId: session._id },
@@ -65,12 +60,10 @@ exports.saveAnswers = async (req, res, next) => {
   }
 };
 
-/** POST /api/sessions/:id/execute — run code via Judge0, store result, return output */
 exports.executeAnswer = async (req, res, next) => {
   try {
     const session = req.resource;
 
-    // Execution is still allowed on an active session but blocked post-submission.
     if (TERMINAL.includes(session.status)) {
       return res.status(403).json({ code: 'session_locked', message: 'Session is no longer editable' });
     }
@@ -84,7 +77,6 @@ exports.executeAnswer = async (req, res, next) => {
 
     const result = await executeCode(Number(languageId), sourceCode, stdin);
 
-    // Persist the latest execution result alongside the answer draft.
     await Answer.findOneAndUpdate(
       { questionId, sessionId: session._id },
       { $set: { submittedText: sourceCode, judge0Result: result } },
@@ -97,12 +89,10 @@ exports.executeAnswer = async (req, res, next) => {
   }
 };
 
-/** POST /api/sessions/:id/submit — finalise the test; blocks all future edits */
 exports.submitSession = async (req, res, next) => {
   try {
     const session = req.resource;
 
-    // Idempotent guard: re-submitting an already-closed session is a client error.
     if (TERMINAL.includes(session.status)) {
       return res.status(409).json({ code: 'already_submitted', message: 'Session has already ended' });
     }

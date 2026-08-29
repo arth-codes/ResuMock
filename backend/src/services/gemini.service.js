@@ -6,9 +6,6 @@ const model = genAI ? genAI.getGenerativeModel({
   generationConfig: { responseMimeType: 'application/json' },
 }) : null;
 
-/**
- * Parses raw text extracted from a resume into structured JSON (projects, skills, experience) using Gemini AI
- */
 exports.parseResumeText = async (rawText) => {
   if (!model) {
     return {
@@ -45,9 +42,6 @@ ${truncatedText}`;
   }
 };
 
-/**
- * Generates structured interview questions (DSA, project, culture-fit) and infers difficulty from company name
- */
 exports.generateQuestions = async (resumeParsedData, role, targetCompany) => {
   if (!model) {
     return {
@@ -64,9 +58,6 @@ exports.generateQuestions = async (resumeParsedData, role, targetCompany) => {
     };
   }
 
-  // # Build a compact resume summary (skills + project titles + role/company pairs).
-  // # Sending the full parsed object bloats the prompt and slows generation; quality
-  // # is unaffected because question generation only needs this surface-level context.
   const buildResumeSummary = (data = {}) => {
     const skills = Array.isArray(data.skills) ? data.skills.slice(0, 15) : [];
     const projects = (Array.isArray(data.projects) ? data.projects : [])
@@ -88,7 +79,6 @@ exports.generateQuestions = async (resumeParsedData, role, targetCompany) => {
 
   const resumeSummary = buildResumeSummary(resumeParsedData);
 
-  // # Single prompt infers company difficulty (easy/medium/hard) AND generates questions to minimize latency and API quota usage
   const prompt = `You are an expert technical interviewer preparing a custom interview session.
 Target Role: ${role}
 Target Company: ${targetCompany}
@@ -127,9 +117,6 @@ Only DSA questions need the "testCases" key; omit it for project and culture-fit
   return JSON.parse(cleanJson);
 };
 
-/**
- * Grades a single phase's questions, answers, and Judge0 results (for DSA only)
- */
 exports.gradePhase = async (phase, questions, answers) => {
   if (!model) {
     return {
@@ -194,9 +181,6 @@ ${JSON.stringify(questionAnswerPairs, null, 2)}`;
   return JSON.parse(cleanJson);
 };
 
-/**
- * Generates SWOT analysis, performance rating, and summary text using the phase grades
- */
 exports.generateSwotSummary = async (role, targetCompany, phaseGradesWithQuestions) => {
   if (!model) {
     return {
@@ -239,9 +223,6 @@ Return ONLY a valid JSON object matching this exact schema:
   return JSON.parse(cleanJson);
 };
 
-/**
- * Chat bot follow up for a specific question, answer, and its AI feedback
- */
 exports.chatFollowUp = async (questionText, submittedAnswer, aiFeedback, userMessage) => {
   if (!model) {
     return {
@@ -249,7 +230,6 @@ exports.chatFollowUp = async (questionText, submittedAnswer, aiFeedback, userMes
     };
   }
 
-  // # Targeted prompt includes only specific question details to minimize input tokens/cost
   const prompt = `You are an expert technical interviewer conducting a post-interview debrief.
 A candidate is asking a follow-up question about a specific interview question and the feedback they received.
 
@@ -282,5 +262,3 @@ Return ONLY a valid JSON object matching this exact schema:
   const cleanJson = responseText.replace(/^```json\s*|\s*```$/g, '').trim();
   return JSON.parse(cleanJson);
 };
-
-

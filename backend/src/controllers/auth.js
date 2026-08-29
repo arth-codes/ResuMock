@@ -13,10 +13,8 @@ const Bookmark = require('../models/bookmark');
 const { deleteResumeFile } = require('../services/cloudinary.service');
 const { sendResetEmail } = require('../services/email.service');
 
-// # Bcrypt cost factor — higher salt rounds slow brute force but are still fast for interactive logins
 const BCRYPT_ROUNDS = 12;
 
-// # Store only a SHA-256 digest of the reset token so a database leak never exposes usable reset links
 const hashResetToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
 const signupSchema = z.object({
@@ -30,14 +28,28 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
-// Helper to issue JWT cookie with strict security flags
+const isProd = process.env.NODE_ENV === 'production';
+
+// sameSite must be 'none' (with secure:true) in production so the cookie
+// travels cross-origin from the Vercel frontend to the Render backend.
+// In development sameSite:'lax' keeps things working over localhost HTTP.
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
 const setAuthCookie = (res, userId) => {
   const token = jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
-  res.cookie('token', token, {
-    httpOnly: true, // Prevents client-side JS access to token (mitigates XSS)
-    secure: process.env.NODE_ENV === 'production', // Ensures HTTPS transmission in production
-    sameSite: 'strict', // Prevents cross-site request forgery (CSRF)
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+  res.cookie('token', token, cookieOptions);
+};
+
+const clearAuthCookie = (res) => {
+  res.clearCookie('token', {
+    httpOnly: cookieOptions.httpOnly,
+    secure: cookieOptions.secure,
+    sameSite: cookieOptions.sameSite,
   });
 };
 
@@ -96,12 +108,7 @@ exports.login = async (req, res, next) => {
 };
 
 exports.logout = (req, res) => {
-  // Clear the httpOnly cookie with exact same options as when set
-  res.clearCookie('token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-  });
+  clearAuthCookie(res);
   return res.json({ message: 'Logged out successfully' });
 };
 
@@ -158,7 +165,6 @@ exports.changePassword = async (req, res, next) => {
     const { currentPassword, newPassword } = parsed.data;
     const user = await User.findById(req.user.id).select('+passwordHash');
 
-    // Verify the current password before allowing the change
     const isValid = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!isValid) {
       return res.status(401).json({ code: 'wrong_password', message: 'Current password is incorrect' });
@@ -167,7 +173,6 @@ exports.changePassword = async (req, res, next) => {
     const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     await User.findByIdAndUpdate(req.user.id, {
       $set: { passwordHash },
-      // # Any outstanding reset tokens become invalid once the password changes
       $unset: { resetPasswordToken: 1, resetPasswordExpires: 1 },
     });
 
@@ -179,7 +184,6 @@ exports.changePassword = async (req, res, next) => {
 
 exports.deleteAccount = async (req, res, next) => {
   try {
-    // Delete files from Cloudinary
     const resumes = await Resume.find({ userId: req.user.id });
     for (const resume of resumes) {
       if (resume.cloudinaryPublicId) {
@@ -190,7 +194,6 @@ exports.deleteAccount = async (req, res, next) => {
     const sessions = await InterviewSession.find({ userId: req.user.id });
     const sessionIds = sessions.map(s => s._id);
 
-    // Cascaded deletes across related collections
     await Promise.all([
       User.deleteOne({ _id: req.user.id }),
       Resume.deleteMany({ userId: req.user.id }),
@@ -202,12 +205,7 @@ exports.deleteAccount = async (req, res, next) => {
       Bookmark.deleteMany({ userId: req.user.id }),
     ]);
 
-    // Clear authentication cookie
-    res.clearCookie('token', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-    });
+    clearAuthCookie(res);
 
     return res.json({ message: 'Account deleted successfully' });
   } catch (err) {
@@ -261,7 +259,6 @@ exports.resetPassword = async (req, res, next) => {
     }
 
     const { token, password } = parsed.data;
-    // # Look up by the SHA-256 digest; token has never been stored in plaintext
     const user = await User.findOne({
       resetPasswordToken: hashResetToken(token),
       resetPasswordExpires: { $gt: new Date() },
