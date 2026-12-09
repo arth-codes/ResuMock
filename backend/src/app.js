@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 dotenv.config();
 
@@ -23,6 +24,19 @@ app.use(cors({
   origin: process.env.FRONTEND_URL,
   credentials: true,
 }));
+
+app.get('/api/health', async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+      return res.status(503).json({ status: 'error', db: 'disconnected' });
+    }
+    await mongoose.connection.db.admin().ping();
+    return res.json({ status: 'ok', db: 'connected' });
+  } catch (err) {
+    return res.status(503).json({ status: 'error', db: 'unreachable' });
+  }
+});
+
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
 app.use(express.json());
 app.use(cookieParser());
@@ -33,10 +47,6 @@ app.use('/api/interview', interviewRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/history', historyRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
-
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
 
 app.use(errorHandler);
 
